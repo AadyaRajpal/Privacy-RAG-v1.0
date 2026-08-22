@@ -51,6 +51,7 @@ from ..core.rate_limit import ingest_limiter, query_limiter
 from ..database.repository import Repository
 from ..ingestion.pipeline import ingest_project
 from ..query.agent import QueryAgent, SSE_QUEUE_MAXSIZE
+from ..llm_router import get_llm_router
 from ..query.cache import query_cache
 
 logger = get_structured_logger("app.api.router")
@@ -370,7 +371,7 @@ async def query(
 
     queue: asyncio.Queue = asyncio.Queue(maxsize=SSE_QUEUE_MAXSIZE)
     abort_event = asyncio.Event()
-    agent = QueryAgent(repo)
+    agent = QueryAgent(repo, llm_router=get_llm_router())  # V3 L6 fallback chain
 
     async def _run_agent() -> None:
         """Background pipeline; guarantees exactly one terminal frame even

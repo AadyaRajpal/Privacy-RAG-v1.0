@@ -1,0 +1,38 @@
+# llm_router_policy.yaml — V3 Layer 6: LLM Router policy manifest.
+#
+# Hot-reloaded: the router re-reads this file whenever its mtime changes
+# (no daemon, no restart). Models are tried in ascending `priority` order;
+# a model that times out or errors hands over to the next entry.
+#
+# Fields:
+#   id         — stable identifier used in logs/activity records
+#   provider   — ollama (local) | openrouter (cloud, gated)
+#   model      — provider-side model name
+#   priority   — 1 = primary; higher numbers are fallbacks
+#   timeout_s  — per-attempt budget (null = provider default)
+#   gate       — null = always allowed; admin_only = only when the caller
+#                is an admin (privacy guard for cloud egress)
+models:
+  - id: llama-primary
+    provider: ollama
+    model: llama3.2:3b
+    priority: 1
+    timeout_s: null
+    gate: null
+  - id: mistral-fallback
+    provider: ollama
+    model: mistral:7b
+    priority: 2
+    timeout_s: 5
+    gate: null
+  - id: cloud-fallback
+    provider: openrouter
+    model: google/gemini-2.5-flash
+    priority: 3
+    timeout_s: 15
+    gate: admin_only   # admin-gated: cloud egress only for admin callers
+
+# Embeddings are ALWAYS local (privacy contract — no fallback, no cloud).
+embedding:
+  provider: ollama
+  model: nomic-embed-text

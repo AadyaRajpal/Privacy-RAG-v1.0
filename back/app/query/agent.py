@@ -148,13 +148,17 @@ class GenerationService:
     READ_TIMEOUT = float(os.getenv("GEN_READ_TIMEOUT_S", "300"))
     CONTEXT_CHAR_LIMIT = 800  # per-chunk context budget in the prompt
 
-    def __init__(self, ollama_url: str = OLLAMA_BASE_URL) -> None:
+    def __init__(self, ollama_url: str = OLLAMA_BASE_URL, router=None) -> None:
         if not _is_local_only(ollama_url):
             raise ValueError(
                 f"GenerationService refuses non-local Ollama URL {ollama_url!r} "
                 "(privacy requirement: zero external AI calls)"
             )
         self.model = OLLAMA_GEN_MODEL
+        #: V3 L6 — when an LLMRouter is injected, generation goes through the
+        #: policy fallback chain; the direct client below stays the fallback
+        #: transport when no router is configured.
+        self.router = router
         self._client = httpx.AsyncClient(
             base_url=ollama_url,
             timeout=httpx.Timeout(
@@ -191,6 +195,19 @@ class GenerationService:
         """Stream tokens from Ollama. Yields raw token strings; returns when
         Ollama signals ``done``. Honours ``abort_event`` between tokens so a
         disconnected client cancels generation promptly."""
+        if self.router is not None:
+            async for token in self.router.generate_stream(
+                prompt=self.build_rag_prompt(query, retrieved_chunks),
+                system=RAG_SYSTEM_PROMPT,
+                options={
+                    "temperature": 0.1,
+                    "num_predict": 512,
+                    "stop": ["\n\nQuestion:"],
+                },
+                abort_event=abort_event,
+            ):
+                yield token
+            return
         request_body = {
             "model": self.model,
             "prompt": self.build_rag_prompt(query, retrieved_chunks),
@@ -481,11 +498,12 @@ class QueryAgent:
         embedding_svc: EmbeddingService | None = None,
         generation_svc: GenerationService | None = None,
         eval_service=None,
+        llm_router=None,
     ) -> None:
         self.repo = repo
-        self.embedding = embedding_svc or EmbeddingService()
+        self.embedding = embedding_svc or EmbeddingService(router=llm_router)
         self.retrieval = RetrievalService(repo, self.embedding)
-        self.generation = generation_svc or GenerationService()
+        self.generation = generation_svc or GenerationService(router=llm_router)
         self.eval_service = eval_service or MockEvalService()
 
     async def run(

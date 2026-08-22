@@ -48,6 +48,7 @@ import httpx
 
 from ..core.db import get_session_factory
 from ..database.repository import ChunkInsert, Repository
+from ..llm_router import get_llm_router
 from .parsers import SUPPORTED_EXTENSIONS, Chunk, get_parser
 
 logger = logging.getLogger("app.ingestion.pipeline")
@@ -114,7 +115,7 @@ class EmbeddingService:
     TIMEOUT_SECONDS = 30.0
     PROMPT_CHAR_LIMIT = 2000     # truncate input to avoid OOM on huge chunks
 
-    def __init__(self, ollama_url: str = OLLAMA_BASE_URL) -> None:
+    def __init__(self, ollama_url: str = OLLAMA_BASE_URL, router=None) -> None:
         if not _is_local_only(ollama_url):
             raise ValueError(
                 f"EmbeddingService refuses non-local Ollama URL {ollama_url!r} "
@@ -122,6 +123,9 @@ class EmbeddingService:
             )
         self.ollama_url = ollama_url
         self.model = OLLAMA_EMBED_MODEL
+        #: V3 L6 — when an LLMRouter is injected, embed calls go through its
+        #: policy-configured local provider instead of the direct client.
+        self.router = router
         self._client = httpx.AsyncClient(
             base_url=ollama_url,
             timeout=self.TIMEOUT_SECONDS,
@@ -133,6 +137,13 @@ class EmbeddingService:
 
     async def embed(self, text: str) -> list[float]:
         """Single text -> 768-dim vector. Calls ONLY localhost Ollama."""
+        if self.router is not None:
+            vector = await self.router.embed(text[: self.PROMPT_CHAR_LIMIT])
+            if len(vector) != EMBEDDING_DIM:
+                raise ValueError(
+                    f"Expected {EMBEDDING_DIM}-dim embedding, got {len(vector)}"
+                )
+            return vector
         response = await self._client.post(
             "/api/embeddings",
             json={"model": self.model, "prompt": text[: self.PROMPT_CHAR_LIMIT]},
@@ -414,7 +425,7 @@ class IngestionPipeline:
 
     def __init__(self, repo: Repository, embedder: EmbeddingService | None = None) -> None:
         self.repo = repo
-        self.embedder = embedder or EmbeddingService()
+        self.embedder = embedder or EmbeddingService(router=get_llm_router())  # V3 L6
 
     async def run(
         self, file_path: str, project: str, user_id: str, force: bool = False
@@ -474,7 +485,7 @@ async def ingest_project(
             if p.is_file() and p.suffix.lower() in SUPPORTED_EXTENSIONS
         )
 
-    embedder = EmbeddingService()
+    embedder = EmbeddingService(router=get_llm_router())  # V3 L6
     semaphore = asyncio.Semaphore(max_concurrency)
     results: list[IngestResult] = []
     errors: list[str] = []

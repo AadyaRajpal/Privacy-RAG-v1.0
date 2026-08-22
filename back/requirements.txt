@@ -16,3 +16,9 @@ pdfminer.six==20231228
 beautifulsoup4==4.12.3
 pandas==2.2.2
 python-docx==1.1.2
+# V3 additions
+pyyaml>=6.0               # L6 — LLM router policy manifest
+prometheus-client>=0.21.0 # L14 — /metrics exposition
+langgraph>=0.2.0          # L7 — agent workflow graphs
+langchain-core>=0.3.0     # L7 — LangGraph dependency
+click>=8.1.0              # L1 — llm-wiki CLI
