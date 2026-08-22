@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
 import re
 import shutil
 import time
@@ -41,6 +40,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
+
 # Starlette's own class — request.form() yields starlette instances, and
 # fastapi.UploadFile is a subclass, so isinstance(..., fastapi.UploadFile)
 # would silently skip every uploaded file.
@@ -54,8 +54,8 @@ from ..core.metrics import TOKENS_GENERATED_TOTAL
 from ..core.rate_limit import ingest_limiter, query_limiter
 from ..database.repository import Repository
 from ..ingestion.pipeline import ingest_project
-from ..query.agent import QueryAgent, SSE_QUEUE_MAXSIZE
 from ..llm_router import get_llm_router
+from ..query.agent import SSE_QUEUE_MAXSIZE, QueryAgent
 from ..query.cache import query_cache
 from ..wiki.catalog import render_wiki_index
 
@@ -162,7 +162,7 @@ def _parse_uuid_param(value: str, param: str) -> str:
     try:
         return str(uuid_lib.UUID(value))
     except ValueError:
-        raise HTTPException(status_code=404, detail=f"{param} not found")
+        raise HTTPException(status_code=404, detail=f"{param} not found") from None
 
 
 # ── Input hardening (defence in depth — Task 8) ───────────────────────────────
@@ -289,8 +289,8 @@ async def ingest(
         try:
             body_dict = await request.json()
             body = IngestRequest(**body_dict)
-        except (json.JSONDecodeError, ValidationError, TypeError):
-            raise HTTPException(status_code=422, detail="Invalid request parameters")
+        except (json.JSONDecodeError, ValidationError, TypeError) as exc:
+            raise HTTPException(status_code=422, detail="Invalid request parameters") from exc
         project = _validate_project_name(body.project)
         paths = _validate_ingest_paths(body.paths)
         paths = _resolve_ingest_paths(paths, project, settings.INGEST_BASE_DIR)
@@ -507,7 +507,7 @@ async def query(
                     return
                 try:
                     event = await asyncio.wait_for(queue.get(), timeout=0.5)
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     if agent_task.done():
                         # Terminal event raced the timeout — final drain below.
                         break

@@ -16,7 +16,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from typing import AsyncIterator
+from collections.abc import AsyncIterator
 
 from .policy import PolicyLoader, RouterPolicy
 from .providers import GenerationResult, OllamaProvider, OpenRouterProvider, ProviderError
@@ -177,5 +177,5 @@ class LLMRouter:
             return await coro
         try:
             return await asyncio.wait_for(coro, timeout=timeout_s)
-        except asyncio.TimeoutError as exc:
+        except TimeoutError as exc:
             raise ProviderError(f"attempt exceeded {timeout_s}s budget") from exc

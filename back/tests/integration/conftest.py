@@ -17,6 +17,7 @@ from fastapi import Request
 
 from app.auth.jwt import authenticate_request
 from app.core.dependencies import get_repo, get_repo_or_service
+from app.eval.judge import LLMJudge
 from app.ingestion.pipeline import EMBEDDING_DIM, EmbeddingService
 from app.query.agent import GenerationService
 from tests.fakes import FakeRepository, FakeStore
@@ -70,6 +71,17 @@ def app(store, monkeypatch):
 
     monkeypatch.setattr(EmbeddingService, "embed", fake_embed)
     monkeypatch.setattr(GenerationService, "generate_stream", fake_generate_stream)
+
+    # The L12 judge would otherwise call the real L6 router -> Ollama over
+    # HTTP and degrade to the lexical fallback (which blocks). Return a
+    # deterministic passing verdict so cache/eval assertions stay hermetic.
+    async def fake_judge(self, query, answer, contexts):
+        return (
+            '{"faithfulness": 0.92, "relevance": 0.9, '
+            '"context_precision": 0.85, "hallucination": false}'
+        )
+
+    monkeypatch.setattr(LLMJudge, "judge", fake_judge)
 
     # Keep wiki enrichment hermetic even when a local Ollama is running.
     import app.ingestion.pipeline as pipeline_module

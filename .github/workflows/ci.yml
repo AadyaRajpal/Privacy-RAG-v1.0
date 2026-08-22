@@ -1,0 +1,288 @@
+# GitHub Actions CI/CD — V3 Layer 3.
+#
+# Seven pipeline stages (plan Phase 9):
+#   1. lint          ruff (backend) + eslint & tsc (frontend)
+#   2. unit          pytest (backend) + vitest (frontend)
+#   3. integration   pytest against a real pgvector service + migrate.sh
+#   4. e2e           full docker-compose stack (real Postgres + real Ollama)
+#   5. perf-gate     TTFT p95 < 1.5s + embed throughput floor
+#   6. eval-gate     golden-set verdicts + <=5% regression vs baseline
+#   7. deploy        fly deploy (backend) + wrangler pages deploy (frontend)
+#
+# Deploy runs only on push to main and needs repo secrets:
+#   FLY_API_TOKEN, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.11"
+  NODE_VERSION: "20"
+
+jobs:
+  # ── Stage 1: Lint ──────────────────────────────────────────────────────────
+  lint-backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install ruff
+        run: pip install "ruff==0.16.4"
+      - name: Ruff
+        run: ruff check back/app back/tests back/scripts
+
+  lint-frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: front
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: front/package-lock.json
+      - run: npm ci
+      - name: ESLint
+        run: npm run lint
+      - name: TypeScript
+        run: npm run typecheck
+
+  # ── Stage 2: Unit tests ────────────────────────────────────────────────────
+  unit-backend:
+    needs: lint-backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: back/requirements*.txt
+      - name: Install dependencies
+        working-directory: back
+        run: pip install -r requirements.txt -r requirements-test.txt
+      - name: Pytest (unit)
+        working-directory: back
+        run: python -m pytest tests/unit -q
+
+  unit-frontend:
+    needs: lint-frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: front
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: front/package-lock.json
+      - run: npm ci
+      - name: Vitest
+        run: npm test
+
+  # ── Stage 3: Integration tests (Docker services: pgvector DB) ─────────────
+  integration:
+    needs: unit-backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg15
+        env:
+          POSTGRES_USER: rag
+          POSTGRES_PASSWORD: ci-integration
+          POSTGRES_DB: rag_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rag -d rag_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql+asyncpg://rag:ci-integration@localhost:5432/rag_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: back/requirements*.txt
+      - name: Install dependencies
+        working-directory: back
+        run: pip install -r requirements.txt -r requirements-test.txt
+      - name: Apply schema (migrate.sh against real Postgres)
+        working-directory: back
+        run: bash ../infra/scripts/migrate.sh
+      - name: Verify V3 schema objects
+        working-directory: back
+        run: |
+          python - <<'PY'
+          import asyncio
+          import asyncpg
+
+          async def verify() -> None:
+              conn = await asyncpg.connect(
+                  "postgresql://rag:ci-integration@localhost:5432/rag_ci"
+              )
+              tables = {
+                  row["table_name"]
+                  for row in await conn.fetch(
+                      "SELECT table_name FROM information_schema.tables "
+                      "WHERE table_schema = 'public'"
+                  )
+              }
+              required = {
+                  "users", "documents", "chunks", "session_turns",
+                  "wiki_pages", "eval_logs", "activity_logs",
+              }
+              missing = required - tables
+              assert not missing, f"missing tables: {missing}"
+              ns = await conn.fetchval(
+                  "SELECT count(*) FROM information_schema.columns "
+                  "WHERE table_name = 'wiki_pages' AND column_name = 'namespace'"
+              )
+              assert ns == 1, "wiki_pages.namespace column missing"
+              await conn.close()
+              print("schema OK:", sorted(tables))
+
+          asyncio.run(verify())
+          PY
+      - name: Pytest (integration)
+        working-directory: back
+        run: python -m pytest tests/integration -q
+
+  # ── Stage 4: E2E (full docker-compose stack) ───────────────────────────────
+  e2e:
+    needs: integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      POSTGRES_PASSWORD: ci-e2e-password
+    steps:
+      - uses: actions/checkout@v4
+      - name: Seed smoke corpus
+        run: |
+          mkdir -p data/corpus/smoke
+          cp back/tests/fixtures/corpus/sample.md data/corpus/smoke/sample.md
+      - name: Build + start stack (db, ollama, migrate, backend)
+        run: docker compose up -d --build db ollama db-migrate backend
+      - name: Pull models into the sidecar
+        run: |
+          docker compose exec -T ollama ollama pull llama3.2:3b
+          docker compose exec -T ollama ollama pull nomic-embed-text
+        timeout-minutes: 20
+      - name: Wait for backend health
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8000/healthz > /dev/null; then
+              echo "backend healthy"; exit 0
+            fi
+            sleep 5
+          done
+          echo "backend never became healthy"; docker compose logs backend; exit 1
+      - name: Run E2E smoke
+        run: |
+          pip install httpx
+          python back/scripts/e2e_smoke.py
+      - name: Stack logs on failure
+        if: failure()
+        run: docker compose logs --tail=200 backend db-migrate ollama
+
+  # ── Stage 5: Performance gate ──────────────────────────────────────────────
+  perf-gate:
+    needs: unit-backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: back/requirements*.txt
+      - name: Install dependencies
+        working-directory: back
+        run: pip install -r requirements.txt -r requirements-test.txt
+      - name: TTFT p95 + embed throughput
+        working-directory: back
+        run: python scripts/perf_gate.py
+
+  # ── Stage 6: Eval regression gate (golden set) ─────────────────────────────
+  eval-gate:
+    needs: unit-backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: back/requirements*.txt
+      - name: Install dependencies
+        working-directory: back
+        run: pip install -r requirements.txt -r requirements-test.txt
+      - name: Golden-set verdicts + baseline regression (max 5% drop)
+        working-directory: back
+        run: python scripts/eval_gate.py
+
+  # ── Stage 7: Deploy (main only, after every gate) ──────────────────────────
+  deploy-backend:
+    needs: [e2e, perf-gate, eval-gate]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: fly deploy
+        run: flyctl deploy --remote-only --config infra/fly/fly.toml
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+  deploy-frontend:
+    needs: [e2e, perf-gate, eval-gate]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: front
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: front/package-lock.json
+      - run: npm ci
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_URL: https://api.privacy-rag.example.com
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: front
+          command: pages deploy dist --project-name privacy-rag

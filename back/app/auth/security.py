@@ -27,7 +27,6 @@ Three responsibilities live here:
 from __future__ import annotations
 
 import uuid as uuid_lib
-from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from enum import Enum
 
@@ -62,7 +61,7 @@ CF_CLIENT_SECRET_HEADER = "CF-Access-Client-Secret"
 DEV_USER_HEADER = "X-Dev-User"
 
 
-class AuthKind(str, Enum):
+class AuthKind(str, Enum):  # noqa: UP042 — str-mixin enum keeps JSON/DB serialisation semantics
     """Which credential shape a request arrived with (coarse, pre-validation)."""
 
     JWT = "jwt"
@@ -71,7 +70,7 @@ class AuthKind(str, Enum):
     NONE = "none"
 
 
-class Role(str, Enum):
+class Role(str, Enum):  # noqa: UP042 — str-mixin enum keeps JSON/DB serialisation semantics
     """RBAC roles. Service accounts are a restricted machine identity."""
 
     USER = "user"

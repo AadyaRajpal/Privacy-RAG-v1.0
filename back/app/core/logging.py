@@ -13,7 +13,7 @@ import json
 import logging
 import sys
 from collections.abc import MutableMapping
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 #: Reserved LogRecord attributes — anything else in ``record.__dict__`` is a
 #: structured field passed by the caller and gets serialised.
@@ -34,7 +34,7 @@ class JSONFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         log = {
-            "ts": datetime.now(timezone.utc).isoformat(),
+            "ts": datetime.now(UTC).isoformat(),
             "level": record.levelname,
             "msg": record.getMessage(),
             "logger": record.name,

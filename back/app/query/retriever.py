@@ -151,7 +151,7 @@ class RetrievalService:
             for t in _TOKEN_RE.findall(primary)
             if t.lower() not in _STOPWORDS
         ]
-        for first, second in zip(tokens, tokens[1:]):
+        for first, second in zip(tokens, tokens[1:], strict=False):
             phrase = f"{first} {second}"
             if phrase not in variants:
                 variants.append(phrase)

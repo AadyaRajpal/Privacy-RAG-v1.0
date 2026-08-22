@@ -17,7 +17,7 @@ No I/O here — the repository and the API layer call into these helpers.
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 #: The four L11 wiki namespaces, in catalogue display order.
 NAMESPACES = ("summaries", "entities", "topics", "raw")
@@ -72,7 +72,7 @@ def format_log_entry(action: str, detail: str, now: datetime | None = None) -> s
     ``now`` is injectable for deterministic tests; production callers
     leave it None for the real clock.
     """
-    stamp = (now or datetime.now(timezone.utc)).isoformat(timespec="seconds")
+    stamp = (now or datetime.now(UTC)).isoformat(timespec="seconds")
     return f"- {stamp} {action} {detail}\n"
 
 

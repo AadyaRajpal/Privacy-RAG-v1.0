@@ -3,3 +3,5 @@
 pytest==9.1.1
 pytest-asyncio==1.4.0
 pytest-timeout==2.5.0
+# V3 L3 — CI lint gate (matches .github/workflows/ci.yml).
+ruff==0.16.4

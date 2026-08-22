@@ -25,7 +25,7 @@ Notes:
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
@@ -52,7 +52,7 @@ _NOW_DEFAULT = text("NOW()")
 
 def _utcnow() -> datetime:
     """Timezone-aware client-side default for onupdate hooks."""
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class Base(DeclarativeBase):

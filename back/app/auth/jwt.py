@@ -40,10 +40,10 @@ from ..core.db import get_session_factory
 from ..core.logging import get_structured_logger
 from ..database.repository import Repository
 from .security import (
-    AuthKind,
     CF_CLIENT_ID_HEADER,
     CF_CLIENT_SECRET_HEADER,
     CF_JWT_HEADER,
+    AuthKind,
     detect_auth_kind,
     dev_identity_from_header,
 )

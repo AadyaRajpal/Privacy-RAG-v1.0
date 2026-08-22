@@ -1,0 +1,47 @@
+[
+  {
+    "id": "hnsw-overview",
+    "query": "How does HNSW indexing improve vector search?",
+    "contexts": [
+      "HNSW builds a hierarchical navigable small world graph over the vector embeddings to improve search. Each graph layer skips distant neighbours, so the approximate nearest neighbour traversal visits few edges."
+    ],
+    "answer": "HNSW indexing builds a hierarchical navigable small world graph over the vector embeddings to improve search, because each layer skips distant neighbours and the traversal visits few edges.",
+    "expected": "pass"
+  },
+  {
+    "id": "hnsw-traversal",
+    "query": "How many edges does the HNSW graph traversal visit?",
+    "contexts": [
+      "The HNSW graph traversal visits few edges before reaching the target vector because each layer skips distant neighbours during the approximate nearest neighbour search."
+    ],
+    "answer": "The HNSW graph traversal visits few edges before reaching the target vector because each layer skips distant neighbours.",
+    "expected": "pass"
+  },
+  {
+    "id": "rls-isolation",
+    "query": "How does row-level security isolate tenant data?",
+    "contexts": [
+      "Postgres row-level security policies filter every query by the tenant identifier stored in the session configuration, so each user only reads their own rows."
+    ],
+    "answer": "Row-level security isolates tenant data because the Postgres policies filter every query by the tenant identifier stored in the session configuration, so each user only reads their own rows.",
+    "expected": "pass"
+  },
+  {
+    "id": "ingest-steps",
+    "query": "What happens during document ingestion?",
+    "contexts": [
+      "During ingestion the pipeline parses each document, splits the text into chunks, embeds every chunk with the local model and stores the vectors in the pgvector index."
+    ],
+    "answer": "During ingestion the pipeline parses each document, splits the text into chunks, embeds every chunk with the local model and stores the vectors in the pgvector index.",
+    "expected": "pass"
+  },
+  {
+    "id": "hallucination-block",
+    "query": "Does the chunking stage resize images?",
+    "contexts": [
+      "The ingestion pipeline splits document text into overlapping chunks before embedding; it never touches images."
+    ],
+    "answer": "Yes. The chunking stage resizes images with a quantum GPU accelerator and uploads them to a blockchain ledger.",
+    "expected": "block"
+  }
+]

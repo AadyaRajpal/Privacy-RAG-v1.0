@@ -33,7 +33,7 @@ from __future__ import annotations
 import csv
 import io
 import uuid as uuid_lib
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from pydantic import BaseModel
@@ -41,8 +41,8 @@ from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from . import models
 from ..wiki.catalog import WIKI_LOG_EMPTY, WIKI_LOG_HEADER
+from . import models
 
 try:  # Machine-readable contract (PM-owned) is the source of truth.
     from shared.contracts.shared_schemas import (  # type: ignore[import-not-found]
@@ -844,7 +844,7 @@ class Repository:
         ).mappings().all()
         by_day: dict[date, Any] = {r["day"]: r for r in rows}
 
-        today = datetime.now(timezone.utc).date()
+        today = datetime.now(UTC).date()
         dates: list[str] = []
         faithfulness: list[float] = []
         relevance: list[float] = []

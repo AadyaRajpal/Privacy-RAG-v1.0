@@ -475,7 +475,7 @@ async def node_embed_and_write(
             embedding=vector,
             chunk_index=chunk.chunk_index,
         )
-        for chunk, vector in zip(state.chunks, embeddings)
+        for chunk, vector in zip(state.chunks, embeddings, strict=True)
     ]
     state.inserted_count = await repo.insert_chunks(inserts)
     # V3 L14 — ingest throughput panel sums this counter over time.

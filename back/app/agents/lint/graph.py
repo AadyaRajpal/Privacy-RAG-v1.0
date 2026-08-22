@@ -20,7 +20,7 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, TypedDict
 
 from app.database.repository import Repository
@@ -160,7 +160,7 @@ async def node_report(state: LintState) -> LintState:
         "contradictions": state.contradictions,
         "gaps": state.gaps,
         "notes": state.notes,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
     }
     return state
 
