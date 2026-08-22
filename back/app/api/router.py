@@ -50,6 +50,7 @@ from ..agents.lint.graph import LintAgent
 from ..core.config import settings
 from ..core.dependencies import get_current_user, get_repo, get_repo_or_service
 from ..core.logging import get_structured_logger
+from ..core.metrics import TOKENS_GENERATED_TOTAL
 from ..core.rate_limit import ingest_limiter, query_limiter
 from ..database.repository import Repository
 from ..ingestion.pipeline import ingest_project
@@ -467,6 +468,11 @@ async def query(
             # generation; cached replays cost zero tokens. Never text.
             gen_router = getattr(agent.generation, "router", None)
             gen_meta = getattr(gen_router, "last_meta", {}) or {}
+            # V3 L14 — per-model token counter (chargeback cross-check).
+            if not state.cached:
+                TOKENS_GENERATED_TOTAL.labels(
+                    model=gen_meta.get("model_used") or "unknown"
+                ).inc(int(gen_meta.get("tokens_used") or 0))
             request.state.activity_meta = {
                 "user_id": user_id,
                 "action": "query",

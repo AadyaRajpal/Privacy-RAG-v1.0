@@ -21,6 +21,11 @@ from __future__ import annotations
 
 import logging
 
+from ..core.metrics import (
+    EVAL_SCORE,
+    HALLUCINATION_BLOCKS_TOTAL,
+    QUERY_RESULTS_TOTAL,
+)
 from ..query.agent import EvalScores
 from .judge import LLMJudge
 from .metrics import (
@@ -76,6 +81,18 @@ class EvalService:
             scores["faithfulness"], scores["relevance"], scores["context_precision"]
         )
         blocked, verdict = decide_result(comp, scores["hallucination"])
+
+        # V3 L14 — score distributions + block rate feed the dashboard and
+        # the hallucination-rate alert rule.
+        EVAL_SCORE.labels(metric="faithfulness").observe(scores["faithfulness"])
+        EVAL_SCORE.labels(metric="relevance").observe(scores["relevance"])
+        EVAL_SCORE.labels(metric="context_precision").observe(
+            scores["context_precision"]
+        )
+        QUERY_RESULTS_TOTAL.labels(result=verdict).inc()
+        if blocked:
+            HALLUCINATION_BLOCKS_TOTAL.inc()
+
         return EvalScores(
             faithfulness=round(scores["faithfulness"], 4),
             relevance=round(scores["relevance"], 4),

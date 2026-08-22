@@ -47,6 +47,11 @@ from pathlib import Path
 import httpx
 
 from ..core.db import get_session_factory
+from ..core.metrics import (
+    EMBEDDING_DURATION_SECONDS,
+    INGEST_CHUNKS_TOTAL,
+    OLLAMA_REQUEST_DURATION_SECONDS,
+)
 from ..database.repository import ChunkInsert, Repository
 from ..llm_router import get_llm_router
 from ..wiki.catalog import format_log_entry, parse_key_concepts
@@ -138,6 +143,18 @@ class EmbeddingService:
 
     async def embed(self, text: str) -> list[float]:
         """Single text -> 768-dim vector. Calls ONLY localhost Ollama."""
+        started = time.monotonic()
+        try:
+            return await self._embed(text)
+        finally:
+            # V3 L14 — embedding latency + raw Ollama response time.
+            duration = time.monotonic() - started
+            EMBEDDING_DURATION_SECONDS.observe(duration)
+            OLLAMA_REQUEST_DURATION_SECONDS.labels(
+                endpoint="/api/embeddings"
+            ).observe(duration)
+
+    async def _embed(self, text: str) -> list[float]:
         if self.router is not None:
             vector = await self.router.embed(text[: self.PROMPT_CHAR_LIMIT])
             if len(vector) != EMBEDDING_DIM:
@@ -303,6 +320,7 @@ async def node_extract_entities(state: IngestionState, repo: Repository) -> Inge
             async with httpx.AsyncClient(
                 base_url=OLLAMA_BASE_URL, timeout=WIKI_EXTRACT_TIMEOUT_SECONDS
             ) as client:
+                gen_started = time.monotonic()
                 response = await client.post(
                     "/api/generate",
                     json={
@@ -312,6 +330,11 @@ async def node_extract_entities(state: IngestionState, repo: Repository) -> Inge
                         "options": {"num_predict": WIKI_EXTRACT_MAX_TOKENS},
                     },
                 )
+                # V3 L14 — wiki-extraction is the slowest Ollama call; the
+                # dashboard tracks it separately from embeddings.
+                OLLAMA_REQUEST_DURATION_SECONDS.labels(
+                    endpoint="/api/generate"
+                ).observe(time.monotonic() - gen_started)
                 response.raise_for_status()
                 state.wiki_content = response.json().get("response", "").strip()
     except Exception as exc:
@@ -455,6 +478,9 @@ async def node_embed_and_write(
         for chunk, vector in zip(state.chunks, embeddings)
     ]
     state.inserted_count = await repo.insert_chunks(inserts)
+    # V3 L14 — ingest throughput panel sums this counter over time.
+    if state.inserted_count:
+        INGEST_CHUNKS_TOTAL.inc(state.inserted_count)
     # Re-ingesting an unchanged document inserts zero new rows (idempotent
     # ON CONFLICT DO NOTHING) — report the stored total, not the delta, so
     # the API answer doesn't claim an empty document.

@@ -142,9 +142,48 @@ services:
     networks:
       - rag-net
 
+  # ── Prometheus (V3 L14 — scrapes backend:8000/metrics every 15s) ──────
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: rag-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=90d   # 90-day eval-trend window
+    volumes:
+      - ./infra/prometheus:/etc/prometheus:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - rag-net
+
+  # ── Grafana (V3 L14 — provisioned datasource + RAG dashboard) ─────
+  grafana:
+    image: grafana/grafana:latest
+    container_name: rag-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - rag-net
+
 volumes:
   pgdata:
   ollama_models:
+  prometheus_data:
+  grafana_data:
 
 networks:
   rag-net:

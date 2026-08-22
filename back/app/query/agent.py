@@ -35,12 +35,14 @@ import json
 import logging
 import os
 import re
+import time
 import uuid as uuid_lib
 from dataclasses import dataclass, field
 
 import httpx
 from pydantic import BaseModel
 
+from ..core.metrics import QUERY_TTFT_SECONDS
 from ..database.repository import Repository
 from ..ingestion.pipeline import EmbeddingService, _is_local_only
 from .cache import query_cache
@@ -311,6 +313,8 @@ class QueryState:
     #: True when the answer came from the hot-question cache (Task 8) —
     #: internal bookkeeping only, never serialised into SSE frames.
     cached: bool = False
+    #: Monotonic run start — basis for the L14 TTFT histogram.
+    run_started_at: float = field(default_factory=time.perf_counter)
 
 
 async def _push_token(state: QueryState, token: str) -> None:
@@ -394,6 +398,7 @@ async def node_generate(state: QueryState, generation_svc: GenerationService) ->
 
     state.session_turn_id = str(uuid_lib.uuid4())
     tokens: list[str] = []
+    ttft_recorded = False
     try:
         async for token in generation_svc.generate_stream(
             query=state.query,
@@ -402,6 +407,11 @@ async def node_generate(state: QueryState, generation_svc: GenerationService) ->
             abort_event=state.abort_event,
         ):
             tokens.append(token)
+            if not ttft_recorded:
+                # V3 L14 — TTFT spans run start (retrieval included) to
+                # the first streamed token; the p95 < 1.5s SLO alerts on it.
+                QUERY_TTFT_SECONDS.observe(time.perf_counter() - state.run_started_at)
+                ttft_recorded = True
             await _push_token(state, token)
     except Exception as exc:
         logger.error(

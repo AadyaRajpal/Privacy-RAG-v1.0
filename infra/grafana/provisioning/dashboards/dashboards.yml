@@ -1,0 +1,13 @@
+# Grafana dashboard provisioning — loads /var/lib/grafana/dashboards
+# (mounted from infra/grafana/dashboards) on every boot (V3 L14).
+apiVersion: 1
+
+providers:
+  - name: privacy-rag
+    folder: Privacy RAG
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

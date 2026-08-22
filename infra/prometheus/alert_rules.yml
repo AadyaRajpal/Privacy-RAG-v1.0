@@ -1,0 +1,63 @@
+# Alert rules — V3 Layer 14.
+# Thresholds come from the architecture SLOs:
+#   * TTFT p95 < 1.5s          (query responsiveness)
+#   * hallucination blocks < 8% of scored answers per hour (answer quality)
+#   * Cloudflare Access seats <= 45 (licence budget, 50-seat plan)
+
+groups:
+  - name: rag-slo
+    rules:
+      # TTFT SLO — histogram_quantile over the backend's TTFT histogram.
+      - alert: QueryTTFTP95TooSlow
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(app_query_ttft_seconds_bucket[5m]))
+          ) > 1.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Query TTFT p95 above the 1.5s SLO"
+          description: >
+            Time-to-first-token p95 is {{ $value | humanizeDuration }} over
+            the last 5 minutes (SLO: 1.5s). Check Ollama load and retrieval
+            latency on the rag-backend job.
+
+      # Quality gate — blocked answers as a share of all scored answers.
+      # Guarded against empty traffic (denominator must be non-zero).
+      - alert: HallucinationBlockRateHigh
+        expr: |
+          (
+            sum(rate(app_hallucination_blocks_total[1h]))
+            /
+            sum(rate(app_query_results_total[1h]))
+          ) > 0.08
+          and
+          sum(rate(app_query_results_total[1h])) > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Hallucination block rate above 8% in the last hour"
+          description: >
+            {{ $value | humanizePercentage }} of scored answers were withheld
+            by the L12 quality gate in the trailing hour. Inspect recent
+            eval_logs rows and the corpus quality for the affected projects.
+
+  - name: rag-licensing
+    rules:
+      # Cloudflare Access seat budget. The seat count is not scrapeable from
+      # the backend — an operator-managed gauge (pushgateway or CF exporter)
+      # publishes cloudflare_access_seats; the alert stays inert until the
+      # exporter is wired.
+      - alert: CloudflareSeatsNearLimit
+        expr: cloudflare_access_seats > 45
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cloudflare Access seats exceed 45 of the 50-seat plan"
+          description: >
+            {{ $value }} seats in use. Reclaim inactive seats before hitting
+            the plan cap.

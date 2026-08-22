@@ -22,7 +22,7 @@ from contextlib import asynccontextmanager
 import httpx
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
 from app.api.router import router as api_router
@@ -31,6 +31,11 @@ from app.core.config import settings
 from app.core.db import check_db, dispose_engine
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
+from app.core.metrics import (
+    CONTENT_TYPE_LATEST,
+    MetricsMiddleware,
+    generate_latest,
+)
 from app.middleware.activity import ActivityTrackingMiddleware
 
 logger = configure_logging(settings.LOG_LEVEL)
@@ -115,6 +120,10 @@ def create_app() -> FastAPI:
     app.add_middleware(RBACMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
 
+    # V3 L14: Prometheus request metrics OUTERMOST (added last) so the
+    # histogram covers the whole stack and the full SSE body lifetime.
+    app.add_middleware(MetricsMiddleware)
+
     register_exception_handlers(app)
 
     # ── Health endpoints (no auth) ───────────────────────────────────────────
@@ -147,6 +156,14 @@ def create_app() -> FastAPI:
         return JSONResponse(
             status_code=200 if db_ok else 503, content=_dump(content)
         )
+
+    # ── Prometheus scrape endpoint (V3 L14 — no auth; RBAC skips non-API
+    # paths, and the exposition carries no tenant data by construction) ──
+
+    @app.get("/metrics")
+    async def metrics() -> Response:
+        """Prometheus exposition format; scraped by infra/prometheus."""
+        return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
     # ── Contract routes (Part A registry) ────────────────────────────────────
     app.include_router(api_router)
