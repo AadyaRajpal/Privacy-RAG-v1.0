@@ -49,6 +49,7 @@ import httpx
 from ..core.db import get_session_factory
 from ..database.repository import ChunkInsert, Repository
 from ..llm_router import get_llm_router
+from ..wiki.catalog import format_log_entry, parse_key_concepts
 from .parsers import SUPPORTED_EXTENSIONS, Chunk, get_parser
 
 logger = logging.getLogger("app.ingestion.pipeline")
@@ -216,6 +217,8 @@ class IngestionState:
     #: ``inserted_count`` on first ingest, but stays correct on re-ingest
     #: where ON CONFLICT DO NOTHING inserts nothing new.
     total_chunks: int = 0
+    #: Wiki pages upserted by the write node across all L11 namespaces.
+    wiki_pages_written: int = 0
     errors: list[str] = field(default_factory=list)
 
 
@@ -335,19 +338,89 @@ async def node_extract_entities(state: IngestionState, repo: Repository) -> Inge
 
 _TITLE_RE = re.compile(r"^Title:\s*(.+)$", re.MULTILINE)
 
+#: V3 L11 — raw pages carry the parsed text verbatim; bounded so a huge
+#: document cannot blow up a single wiki row.
+RAW_PAGE_CHAR_LIMIT = 4000
+
 
 @_safe_node
 async def node_write_wiki(state: IngestionState, repo: Repository) -> IngestionState:
+    """Classify the extraction into the L11 wiki namespaces:
+
+    * ``summaries`` — the LLM structured summary (one page per document);
+    * ``raw``       — the parsed source text verbatim (provenance);
+    * ``entities``  — one stub page per extracted key concept;
+    * ``topics``    — the document's topic map (its key concepts).
+
+    Every write also appends one dated line to the project's log.md
+    audit trail. Upserts are keyed on (user, project, namespace, title),
+    so re-ingesting a document refreshes its pages instead of
+    duplicating them.
+    """
     if state.deduplicated or state.errors or not state.wiki_content:
         return state
     match = _TITLE_RE.search(state.wiki_content)
     title = (match.group(1).strip()[:200] if match else Path(state.file_path).stem)
+
+    written = 0
     await repo.upsert_wiki_page(
         user_id=state.user_id,
         project=state.project,
         title=title,
         content=state.wiki_content,
         source_doc_id=state.document_id,
+        namespace="summaries",
+    )
+    written += 1
+
+    raw_text = "\n\n".join(c.content for c in state.chunks)[:RAW_PAGE_CHAR_LIMIT]
+    if raw_text:
+        await repo.upsert_wiki_page(
+            user_id=state.user_id,
+            project=state.project,
+            title=title,
+            content=raw_text,
+            source_doc_id=state.document_id,
+            namespace="raw",
+        )
+        written += 1
+
+    concepts = parse_key_concepts(state.wiki_content)
+    for concept in concepts:
+        await repo.upsert_wiki_page(
+            user_id=state.user_id,
+            project=state.project,
+            title=concept,
+            content=(
+                f"# {concept}\n\nEntity page — mentioned in: {title} "
+                f"({Path(state.file_path).name}).\n"
+            ),
+            source_doc_id=state.document_id,
+            namespace="entities",
+        )
+        written += 1
+    if concepts:
+        await repo.upsert_wiki_page(
+            user_id=state.user_id,
+            project=state.project,
+            title=title,
+            content=f"# {title} — topics\n\n"
+            + "\n".join(f"- {c}" for c in concepts)
+            + "\n",
+            source_doc_id=state.document_id,
+            namespace="topics",
+        )
+        written += 1
+    state.wiki_pages_written = written
+
+    await repo.append_wiki_log(
+        state.user_id,
+        state.project,
+        format_log_entry(
+            "ingest",
+            f'pages={written} entities={len(concepts)} title="{title}" '
+            f"source={Path(state.file_path).name}",
+        ),
     )
     return state
 

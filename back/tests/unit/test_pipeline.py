@@ -134,8 +134,10 @@ async def test_ingest_file_end_to_end(tmp_path, repo, store):
     assert len(store.chunks) == result.chunk_count
     assert all(len(c.embedding) == EMBEDDING_DIM for c in store.chunks)
     assert all(c.user_id == USER_A for c in store.chunks)
-    # Wiki enrichment ran (Ollama offline → deterministic placeholder title).
-    assert len(store.wiki_pages) == 1
+    # Wiki enrichment ran and was classified into the L11 namespaces
+    # (Ollama offline → deterministic placeholder carrying an "md" concept).
+    namespaces = {page.namespace for _, page in store.wiki_pages.values()}
+    assert {"summaries", "raw", "entities", "topics"} <= namespaces
     # An ingest_log eval row records the run.
     assert store.eval_logs[-1]["log_type"] == "ingest_log"
     assert store.eval_logs[-1]["chunk_count"] == result.chunk_count

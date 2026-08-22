@@ -18,6 +18,7 @@ from app.database.repository import (
     SessionTurn,
     WikiPage,
 )
+from app.wiki.catalog import WIKI_LOG_EMPTY, WIKI_LOG_HEADER
 
 USER_A = str(uuid_lib.uuid4())
 USER_B = str(uuid_lib.uuid4())
@@ -184,6 +185,7 @@ class FakeRepository:
             if (
                 owner == self.user_id
                 and page.project == project
+                and page.namespace == namespace
                 and page.title == title
             ):
                 self.store.wiki_pages[page_id] = (
@@ -201,6 +203,7 @@ class FakeRepository:
                 project=project,
                 source_document_id=source_doc_id or "",
                 created_at="2026-01-01T00:00:00+00:00",
+                namespace=namespace,
             ),
         )
         return page_id
@@ -221,6 +224,39 @@ class FakeRepository:
             and (project is None or page.project == project)
         ]
         return sorted(pages, key=lambda p: p.title)
+
+    # ── Wiki change log (log.md — V3 L11) ─────────────────────────────
+
+    async def append_wiki_log(
+        self, user_id: str, project: str, entry_line: str
+    ) -> str:
+        for page_id, (owner, page) in self.store.wiki_pages.items():
+            if (
+                owner == self.user_id
+                and page.project == project
+                and page.namespace == "raw"
+                and page.title == "log.md"
+            ):
+                self.store.wiki_pages[page_id] = (
+                    owner,
+                    page.model_copy(update={"content": page.content + entry_line}),
+                )
+                return page_id
+        return await self.upsert_wiki_page(
+            user_id, project, "log.md", WIKI_LOG_HEADER + entry_line, None,
+            namespace="raw",
+        )
+
+    async def read_wiki_log(self, user_id: str, project: str) -> str:
+        for owner, page in self.store.wiki_pages.values():
+            if (
+                owner == self.user_id
+                and page.project == project
+                and page.namespace == "raw"
+                and page.title == "log.md"
+            ):
+                return page.content
+        return WIKI_LOG_EMPTY
 
     # ── Eval logging ─────────────────────────────────────────────────────────
 

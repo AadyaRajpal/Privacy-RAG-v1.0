@@ -198,11 +198,13 @@ async def test_get_wiki_page_maps_contract_shape(repo, mock_session):
         project="corpus",
         source_document_id=None,
         created_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        namespace="summaries",
     )
     page = await repo.get_wiki_page(str(page_id), USER_ID)
     assert page is not None
     assert page.page_id == str(page_id)
     assert page.source_document_id == ""
+    assert page.namespace == "summaries"  # V3 L11 namespace surfaced
     assert page.created_at.startswith("2026-01-01")
     # The user_id predicate is part of the query (defence in depth).
     mock_session.scalar.assert_awaited_once()

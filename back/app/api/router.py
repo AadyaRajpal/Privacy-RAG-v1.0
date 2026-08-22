@@ -5,6 +5,8 @@ implementation:
 
     POST /api/v1/ingest                — batch ingestion (ACCT-04 pipeline)
     GET  /api/v1/wiki/{page_id}        — wiki page read (ACCT-01 repository)
+    GET  /api/v1/wiki/index            — index.md wiki catalogue (V3 L11)
+    GET  /api/v1/wiki/log              — log.md wiki audit trail (V3 L11)
     POST /api/v1/query                 — SSE-streamed RAG answer (ACCT-05 agent)
     GET  /api/v1/sessions/{session_id} — session metadata + turn history
     GET  /api/v1/eval/trends           — 30-day eval trends (ACCT-01 repo)
@@ -54,6 +56,7 @@ from ..ingestion.pipeline import ingest_project
 from ..query.agent import QueryAgent, SSE_QUEUE_MAXSIZE
 from ..llm_router import get_llm_router
 from ..query.cache import query_cache
+from ..wiki.catalog import render_wiki_index
 
 logger = get_structured_logger("app.api.router")
 
@@ -96,6 +99,7 @@ except ImportError:  # pragma: no cover — fallback until shared package is on 
         project: str
         source_document_id: str
         created_at: str
+        namespace: str = "summaries"
 
     class WikiListing(BaseModel):  # type: ignore[no-redef]
         pages: list[WikiPage]
@@ -344,6 +348,41 @@ async def list_wiki_pages(
     # The repository returns its own contract model instances — serialise to
     # dicts so the router's response model validates them under pydantic v2.
     return WikiListing(pages=[_dump(p) for p in pages])
+
+
+# ── GET /api/v1/wiki/index + /wiki/log — V3 L11 wiki catalogues ────────────
+# Registered BEFORE /wiki/{page_id} so the path parameter route never
+# swallows the literal segments.
+
+
+@router.get("/wiki/index")
+async def wiki_index(
+    project: str | None = None,
+    repo: Repository = Depends(get_repo),
+) -> Response:
+    """index.md — catalogue of the caller's wiki pages grouped by namespace
+    (summaries / entities / topics / raw). Generated on demand so it can
+    never go stale; ``project`` narrows the catalogue to one namespace."""
+    proj = _validate_project_name(project)
+    pages = await repo.list_wiki_pages(repo.user_id, proj)
+    return Response(
+        content=render_wiki_index(proj, pages),
+        media_type="text/markdown; charset=utf-8",
+    )
+
+
+@router.get("/wiki/log")
+async def wiki_log(
+    project: str,
+    repo: Repository = Depends(get_repo),
+) -> Response:
+    """log.md — the project's append-only wiki change audit trail. Each
+    ingestion appends one dated line; the repository guarantees atomicity."""
+    proj = _validate_project_name(project)
+    if proj is None:
+        raise HTTPException(status_code=422, detail="Invalid request parameters")
+    content = await repo.read_wiki_log(repo.user_id, proj)
+    return Response(content=content, media_type="text/markdown; charset=utf-8")
 
 
 @router.get("/wiki/{page_id}", response_model=WikiPage)

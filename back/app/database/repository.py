@@ -42,6 +42,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import models
+from ..wiki.catalog import WIKI_LOG_EMPTY, WIKI_LOG_HEADER
 
 try:  # Machine-readable contract (PM-owned) is the source of truth.
     from shared.contracts.shared_schemas import (  # type: ignore[import-not-found]
@@ -96,6 +97,8 @@ except ImportError:  # pragma: no cover — fallback until shared package is on 
         project: str
         source_document_id: str
         created_at: str
+        #: V3 L11 — summaries | entities | topics | raw.
+        namespace: str = "summaries"
 
     class SessionTurn(BaseModel):  # type: ignore[no-redef]
         turn_id: str
@@ -530,6 +533,7 @@ class Repository:
             project=row.project,
             source_document_id=str(row.source_document_id or ""),
             created_at=_iso(row.created_at),
+            namespace=row.namespace,
         )
 
     async def list_wiki_pages(
@@ -560,9 +564,67 @@ class Repository:
                 project=row.project,
                 source_document_id=str(row.source_document_id or ""),
                 created_at=_iso(row.created_at),
+                namespace=row.namespace,
             )
             for row in rows
         ]
+
+    # ── Wiki change log (log.md — V3 L11 append-only audit trail) ──────────
+
+    async def append_wiki_log(
+        self, user_id: str, project: str, entry_line: str
+    ) -> str:
+        """Append one line to the project's append-only wiki change log
+        (a reserved ``raw``-namespace page titled ``log.md``). Returns the
+        page_id.
+
+        The conflict branch appends at the SQL level
+        (``content || :entry_line``) — a single atomic statement, so
+        concurrent batch ingests never lose entries to a read-modify-write
+        race.
+
+        RLS implications: row is stamped with the caller's user_id; RLS
+        policy on ``wiki_pages`` enforces ownership on write.
+        """
+        uid = self._require_user(user_id)
+        stmt = (
+            pg_insert(models.WikiPage)
+            .values(
+                user_id=uid,
+                project=project,
+                title="log.md",
+                namespace="raw",
+                content=WIKI_LOG_HEADER + entry_line,
+                source_document_id=None,
+            )
+            .on_conflict_do_update(
+                index_elements=["user_id", "project", "namespace", "title"],
+                set_={
+                    "content": models.WikiPage.content + entry_line,
+                    "updated_at": func.now(),
+                },
+            )
+            .returning(models.WikiPage.page_id)
+        )
+        return str((await self.session.execute(stmt)).scalar_one())
+
+    async def read_wiki_log(self, user_id: str, project: str) -> str:
+        """The project's log.md content; a header-only placeholder when no
+        change has been recorded yet. Cross-user reads behave like an empty
+        log (RLS hides foreign rows).
+
+        RLS implications: double-scoped (explicit predicate + RLS policy).
+        """
+        uid = self._require_user(user_id)
+        content = await self.session.scalar(
+            select(models.WikiPage.content).where(
+                models.WikiPage.user_id == uid,
+                models.WikiPage.project == project,
+                models.WikiPage.namespace == "raw",
+                models.WikiPage.title == "log.md",
+            )
+        )
+        return content or WIKI_LOG_EMPTY
 
     # ── Sessions & turns ─────────────────────────────────────────────────────
 
