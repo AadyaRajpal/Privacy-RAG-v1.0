@@ -211,6 +211,17 @@ class FakeRepository:
             return None
         return entry[1]
 
+    async def list_wiki_pages(
+        self, user_id: str, project: str | None = None
+    ) -> list[WikiPage]:
+        pages = [
+            page
+            for owner, page in self.store.wiki_pages.values()
+            if owner == self.user_id
+            and (project is None or page.project == project)
+        ]
+        return sorted(pages, key=lambda p: p.title)
+
     # ── Eval logging ─────────────────────────────────────────────────────────
 
     async def write_eval_log(self, log_data: dict) -> str:

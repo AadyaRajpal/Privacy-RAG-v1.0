@@ -526,33 +526,46 @@ class QueryAgent:
             sse_queue=sse_queue,
             abort_event=abort_event,
         )
-        state = await node_resolve_session(state, self.repo)
+        try:
+            # V3 L7 — the 5-node LangGraph workflow is the orchestrator.
+            from app.agents.query.graph import run_query_graph
+
+            state = await run_query_graph(
+                state,
+                self.repo,
+                self.retrieval,
+                self.generation,
+                self.eval_service,
+            )
+        except ImportError:  # langgraph absent — legacy linear chain
+            state = await node_resolve_session(state, self.repo)
+            cached_entry = await query_cache.get(
+                query=state.query, user_id=state.user_id, project=state.project
+            )
+            if cached_entry is not None:
+                state = await node_replay_cached(state, cached_entry)
+            else:
+                state = await node_retrieve(state, self.repo, self.retrieval)
+                state = await node_generate(state, self.generation)
+                state = await node_eval(state, self.eval_service)
+            state = await node_persist(state, self.repo)
 
         # Hot-question cache (Task 8): tenant-scoped, pass-only, TTL-bounded.
-        cached_entry = await query_cache.get(
-            query=state.query, user_id=state.user_id, project=state.project
-        )
-        if cached_entry is not None:
-            state = await node_replay_cached(state, cached_entry)
-        else:
-            state = await node_retrieve(state, self.repo, self.retrieval)
-            state = await node_generate(state, self.generation)
-            state = await node_eval(state, self.eval_service)
-            if (
-                not state.error
-                and not state.blocked
-                and state.eval_scores is not None
-            ):
-                await query_cache.set(
-                    query=state.query,
-                    user_id=state.user_id,
-                    project=state.project,
-                    answer="".join(state.answer_tokens),
-                    citations=[_dump(c) for c in state.citations],
-                    eval_scores=_dump(state.eval_scores),
-                )
-
-        state = await node_persist(state, self.repo)
+        # Fresh answers only — replays carry state.cached=True.
+        if (
+            not state.cached
+            and not state.error
+            and not state.blocked
+            and state.eval_scores is not None
+        ):
+            await query_cache.set(
+                query=state.query,
+                user_id=state.user_id,
+                project=state.project,
+                answer="".join(state.answer_tokens),
+                citations=[_dump(c) for c in state.citations],
+                eval_scores=_dump(state.eval_scores),
+            )
         return state
 
     @staticmethod

@@ -44,6 +44,7 @@ from pydantic import BaseModel, Field, ValidationError
 # would silently skip every uploaded file.
 from starlette.datastructures import UploadFile
 
+from ..agents.lint.graph import LintAgent
 from ..core.config import settings
 from ..core.dependencies import get_repo, get_repo_or_service
 from ..core.logging import get_structured_logger
@@ -347,6 +348,33 @@ async def get_wiki_page(
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
     return page
+
+
+# ── POST /api/v1/lint — wiki quality scan (V3 L7 Lint Agent) ────────────────
+
+class LintRequest(BaseModel):
+    """Request body for the lint endpoint (local schema — no contract yet)."""
+
+    project: str = Field(..., min_length=1, max_length=100)
+
+
+@router.post("/lint")
+async def lint(
+    body: LintRequest,
+    repo: Repository = Depends(get_repo),
+) -> dict:
+    """Scan one project's wiki for contradictions and coverage gaps.
+
+    Runs the 4-node LangGraph lint agent (walk_pages -> contradiction_scan
+    -> gap_scan -> report) over the tenant-scoped page set. LLM scans go
+    through the L6 router; without a router the report degrades to notes.
+    """
+    project = _validate_project_name(body.project)
+    if project is None:
+        raise HTTPException(status_code=422, detail="Invalid request parameters")
+    logger.info("lint_started", project=project, user_id=repo.user_id)
+    agent = LintAgent(repo, router=get_llm_router())
+    return await agent.run(repo.user_id, project)
 
 
 # ── POST /api/v1/query — SSE stream ──────────────────────────────────────────

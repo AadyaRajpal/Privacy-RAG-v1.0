@@ -433,11 +433,17 @@ class IngestionPipeline:
         state = IngestionState(
             file_path=file_path, project=project, user_id=user_id, force=force
         )
-        state = await node_parse(state, self.repo)
-        state = await node_extract_entities(state, self.repo)
-        state = await node_embed_and_write(state, self.repo, self.embedder)
-        state = await node_write_wiki(state, self.repo)
-        return state
+        try:
+            # V3 L7 — the 4-node LangGraph workflow is the orchestrator.
+            from app.agents.ingestion.graph import run_ingestion_graph
+
+            return await run_ingestion_graph(state, self.repo, self.embedder)
+        except ImportError:  # langgraph absent — legacy linear chain
+            state = await node_parse(state, self.repo)
+            state = await node_extract_entities(state, self.repo)
+            state = await node_embed_and_write(state, self.repo, self.embedder)
+            state = await node_write_wiki(state, self.repo)
+            return state
 
 
 async def ingest_file(
