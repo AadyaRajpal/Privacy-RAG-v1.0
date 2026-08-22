@@ -58,10 +58,13 @@ def repo(store):
 
 
 def agent(repo, generation=None) -> QueryAgent:
+    # MockEvalService keeps these streaming/persistence tests hermetic;
+    # the real quality gate (V3 L12) is covered in test_eval_service.py.
     return QueryAgent(
         repo=repo,
         embedding_svc=FakeEmbeddingService(),
         generation_svc=generation or FakeGenerationService(),
+        eval_service=MockEvalService(),
     )
 
 

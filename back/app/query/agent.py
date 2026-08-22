@@ -24,8 +24,6 @@ Streaming model (ADR-03):
 Privacy (NFR): generation targets local Ollama only — the client refuses
 non-loopback base URLs. Zero external AI calls.
 
-TODO(integration:ACCT-07): MockEvalService returns a constant "pass";
-    replace with the real EvalService once VS-5 (IC-5) merges.
 TODO(integration:ACCT-06): the dev user bypass in get_current_user_id must
     be confirmed disabled in production after VS-4 merges.
 """
@@ -256,14 +254,14 @@ class GenerationService:
         return citations
 
 
-# ── Eval (mock until ACCT-07 ships VS-5) ─────────────────────────────────────
+# ── Eval (mock kept as a test double; real gate lives in app.eval — V3 L12) ──────────
 
 class MockEvalService:
-    """Stand-in for ACCT-07's EvalService — constant pass scores.
+    """Constant-pass stand-in for hermetic unit tests.
 
-    TODO(integration:ACCT-07): replace with the real EvalService import
-    after IC-5 merges; the call signature (score(GenerationResult)) is the
-    shared contract and stays unchanged.
+    Production traffic is scored by :class:`app.eval.service.EvalService`
+    (local LLM judge + hallucination guard, V3 L12); the call signature
+    (score(GenerationResult)) is the shared contract and stays unchanged.
     """
 
     async def score(self, result: GenerationResult) -> EvalScores:
@@ -423,8 +421,8 @@ async def node_generate(state: QueryState, generation_svc: GenerationService) ->
 # ── Node 4: eval ─────────────────────────────────────────────────────────────
 
 async def node_eval(state: QueryState, eval_service) -> QueryState:
-    """Score the completed answer. Uses MockEvalService until VS-5 merges;
-    a scoring failure degrades to eval_scores=None (done event carries
+    """Score the completed answer through the V3 L12 quality gate; a
+    scoring failure degrades to eval_scores=None (done event carries
     eval_result=null) rather than failing the whole query."""
     if state.error or state.blocked:
         return state
@@ -504,7 +502,13 @@ class QueryAgent:
         self.embedding = embedding_svc or EmbeddingService(router=llm_router)
         self.retrieval = RetrievalService(repo, self.embedding)
         self.generation = generation_svc or GenerationService(router=llm_router)
-        self.eval_service = eval_service or MockEvalService()
+        if eval_service is None:
+            # Lazy import: app.eval.service imports EvalScores from THIS
+            # module — a top-level import here would be circular.
+            from ..eval.service import EvalService
+
+            eval_service = EvalService(router=llm_router)
+        self.eval_service = eval_service
 
     async def run(
         self,
