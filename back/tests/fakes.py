@@ -178,6 +178,7 @@ class FakeRepository:
         title: str,
         content: str,
         source_doc_id: str | None,
+        namespace: str = "summaries",
     ) -> str:
         for page_id, (owner, page) in self.store.wiki_pages.items():
             if (

@@ -30,6 +30,8 @@ TODO(integration:ACCT-07): write_eval_log() will be called by EvalService
 
 from __future__ import annotations
 
+import csv
+import io
 import uuid as uuid_lib
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
@@ -150,6 +152,18 @@ _EVAL_LOG_COLUMNS = frozenset(
         "chunk_count",
         "embedding_duration_ms",
         "created_at",
+    }
+)
+
+#: Whitelist of columns accepted by write_activity_log (V3 L13).
+_ACTIVITY_LOG_COLUMNS = frozenset(
+    {
+        "user_id",
+        "action",
+        "tokens_used",
+        "latency_ms",
+        "model_used",
+        "project",
     }
 )
 
@@ -455,9 +469,12 @@ class Repository:
         title: str,
         content: str,
         source_doc_id: str | None,
+        namespace: str = "summaries",
     ) -> str:
-        """INSERT, or UPDATE content/source when ``(user_id, project, title)``
-        already exists. Returns the page_id (UUID string).
+        """INSERT, or UPDATE content/source when
+        ``(user_id, project, namespace, title)`` already exists. Returns the
+        page_id (UUID string). ``namespace`` partitions the wiki store
+        (V3 L11): 'summaries' | 'entities' | 'topics' | 'raw'.
 
         RLS implications: row is stamped with the caller's user_id; RLS
         policy on ``wiki_pages`` enforces ownership on write.
@@ -469,13 +486,14 @@ class Repository:
                 user_id=uid,
                 project=project,
                 title=title,
+                namespace=namespace,
                 content=content,
                 source_document_id=(
                     _to_uuid(source_doc_id) if source_doc_id else None
                 ),
             )
             .on_conflict_do_update(
-                index_elements=["user_id", "project", "title"],
+                index_elements=["user_id", "project", "namespace", "title"],
                 set_={
                     "content": content,
                     "source_document_id": (
@@ -826,3 +844,107 @@ class Repository:
             retrieved_chunks=[Citation(**c) for c in (turn.citations or [])],
             created_at=_iso(turn.created_at),
         )
+
+    # ── Activity tracking & chargeback (V3 L13) ────────────────────────
+
+    async def write_activity_log(self, log_data: dict) -> str:
+        """Insert one activity_logs row. ``log_data`` keys must be a subset of
+        the activity_logs columns (whitelist-validated; unknown keys raise
+        ValueError). Returns the log_id (UUID string).
+
+        Privacy contract: counters and model id only — never query/answer
+        text. ``users`` is not RLS-scoped on the FK target; the row itself
+        carries the acting user's UUID.
+        """
+        unknown = set(log_data) - _ACTIVITY_LOG_COLUMNS
+        if unknown:
+            raise ValueError(f"Unknown activity_logs columns: {sorted(unknown)}")
+        values = dict(log_data)
+        if values.get("user_id") is not None:
+            values["user_id"] = _to_uuid(values["user_id"])
+        row = models.ActivityLog(**values)
+        self.session.add(row)
+        await self.session.flush()
+        return str(row.log_id)
+
+    async def refresh_chargeback_view(self) -> None:
+        """Refresh the chargeback_summary materialised view.
+
+        Uses CONCURRENTLY (non-blocking) when the view has been populated
+        once; falls back to a blocking refresh on first/empty state, where
+        CONCURRENTLY is not permitted.
+        """
+        try:
+            await self.session.execute(
+                text("REFRESH MATERIALIZED VIEW CONCURRENTLY chargeback_summary")
+            )
+        except Exception:
+            await self.session.execute(
+                text("REFRESH MATERIALIZED VIEW chargeback_summary")
+            )
+
+    async def get_chargeback_summary(
+        self, period: str | None = None, email: str | None = None
+    ) -> list[dict[str, Any]]:
+        """Rows from the chargeback_summary materialised view.
+
+        ``period`` filters by billing month in ``YYYY-MM`` form; ``email``
+        narrows to a single user. Admin-only at the API layer — the view
+        spans all users by design (that is what chargeback means).
+        """
+        sql = (
+            "SELECT to_char(billing_period, 'YYYY-MM') AS billing_period,"
+            "       email, COALESCE(model_used, '') AS model_used,"
+            "       request_count, total_tokens, avg_latency_ms "
+            "FROM chargeback_summary WHERE 1=1"
+        )
+        params: dict[str, Any] = {}
+        if period is not None:
+            sql += " AND to_char(billing_period, 'YYYY-MM') = :period"
+            params["period"] = period
+        if email is not None:
+            sql += " AND email = :email"
+            params["email"] = email
+        sql += " ORDER BY billing_period DESC, email, model_used"
+        rows = (await self.session.execute(text(sql), params)).mappings().all()
+        return [
+            {
+                "billing_period": r["billing_period"],
+                "email": r["email"],
+                "model_used": r["model_used"],
+                "request_count": int(r["request_count"]),
+                "total_tokens": int(r["total_tokens"]),
+                "avg_latency_ms": round(float(r["avg_latency_ms"]), 1),
+            }
+            for r in rows
+        ]
+
+    async def export_chargeback_csv(
+        self, period: str | None = None, email: str | None = None
+    ) -> str:
+        """The chargeback summary as CSV text (header + rows)."""
+        rows = await self.get_chargeback_summary(period=period, email=email)
+        buf = io.StringIO()
+        writer = csv.writer(buf)
+        writer.writerow(
+            [
+                "billing_period",
+                "email",
+                "model_used",
+                "request_count",
+                "total_tokens",
+                "avg_latency_ms",
+            ]
+        )
+        for r in rows:
+            writer.writerow(
+                [
+                    r["billing_period"],
+                    r["email"],
+                    r["model_used"],
+                    r["request_count"],
+                    r["total_tokens"],
+                    r["avg_latency_ms"],
+                ]
+            )
+        return buf.getvalue()

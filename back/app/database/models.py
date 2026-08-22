@@ -13,6 +13,7 @@ Tables:
     sessions       — conversation session metadata (RLS per user_id)
     session_turns  — query-answer pairs with citations + eval scores (RLS per user_id)
     eval_logs      — eval scores per query AND ingestion logs (RLS per user_id)
+    activity_logs  — L13 activity tracking: per-request usage counters (chargeback)
 
 Notes:
     * All primary keys are UUIDs with server-side ``gen_random_uuid()``.
@@ -186,15 +187,21 @@ class Chunk(Base):
 class WikiPage(Base):
     """Structured knowledge page derived from ingested entities.
 
-    RLS-scoped per user_id. ``UNIQUE(user_id, project, title)`` backs the
-    ``Repository.upsert_wiki_page`` ON CONFLICT path — re-ingesting the same
-    title inside a project updates the existing page instead of duplicating it.
+    RLS-scoped per user_id. ``UNIQUE(user_id, project, namespace, title)``
+    backs the ``Repository.upsert_wiki_page`` ON CONFLICT path — re-ingesting
+    the same title inside a project updates the existing page instead of
+    duplicating it. ``namespace`` (V3 L11) partitions the wiki store into
+    ``summaries`` / ``entities`` / ``topics`` / ``raw``.
     """
 
     __tablename__ = "wiki_pages"
     __table_args__ = (
         UniqueConstraint(
-            "user_id", "project", "title", name="uq_wiki_pages_user_project_title"
+            "user_id",
+            "project",
+            "namespace",
+            "title",
+            name="uq_wiki_pages_user_project_ns_title",
         ),
         Index("wiki_pages_lookup_idx", "user_id", "project"),
     )
@@ -207,6 +214,10 @@ class WikiPage(Base):
     )
     project: Mapped[str] = mapped_column(Text, nullable=False)
     title: Mapped[str] = mapped_column(Text, nullable=False)
+    #: L11 wiki namespace — 'summaries' | 'entities' | 'topics' | 'raw'.
+    namespace: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'summaries'")
+    )
     content: Mapped[str] = mapped_column(Text, nullable=False)
     source_document_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID, ForeignKey("documents.document_id")
@@ -325,6 +336,40 @@ class EvalLog(Base):
     chunk_count: Mapped[int | None] = mapped_column(Integer)
     embedding_duration_ms: Mapped[int | None] = mapped_column(Integer)
     # Common
+    created_at: Mapped[datetime] = mapped_column(
+        TIMESTAMPTZ, nullable=False, server_default=_NOW_DEFAULT
+    )
+
+
+class ActivityLog(Base):
+    """One row per tracked request (V3 L13 — activity tracking & chargeback).
+
+    Privacy contract: only the user UUID, action name, token/latency counters
+    and model id are recorded — NEVER query text or answer content. Feeds the
+    ``chargeback_summary`` materialised view (created by infra/scripts/
+    migrate.sh, not by create_all).
+    """
+
+    __tablename__ = "activity_logs"
+    __table_args__ = (
+        Index("idx_activity_user", "user_id", text("created_at DESC")),
+    )
+
+    log_id: Mapped[uuid.UUID] = mapped_column(
+        UUID, primary_key=True, server_default=_UUID_DEFAULT
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID, ForeignKey("users.user_id"), nullable=False
+    )
+    action: Mapped[str] = mapped_column(Text, nullable=False)  # query | ingest | eval ...
+    tokens_used: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("0")
+    )
+    latency_ms: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("0")
+    )
+    model_used: Mapped[str | None] = mapped_column(Text)
+    project: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMPTZ, nullable=False, server_default=_NOW_DEFAULT
     )
