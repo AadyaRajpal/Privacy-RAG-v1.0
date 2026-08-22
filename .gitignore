@@ -1,0 +1,48 @@
+# .gitignore — Privacy-Optimised RAG System
+
+# ── Secrets & environment ────────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+back/.env
+front/.env
+front/.env.local
+
+# ── Python ───────────────────────────────────────────────────────────────────
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# ── Node / Frontend ──────────────────────────────────────────────────────────
+front/node_modules/
+front/dist/
+npm-debug.log*
+
+# ── Local data & test artifacts ──────────────────────────────────────────────
+data/
+*.log
+e2e_out.txt
+_cleanup.sql
+_ingest.json
+_q.json
+conc_*.md
+
+# ── IDE / Editor ─────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Qoder internal cache ─────────────────────────────────────────────────────
+.qoder/
+
+# ── OS ───────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini

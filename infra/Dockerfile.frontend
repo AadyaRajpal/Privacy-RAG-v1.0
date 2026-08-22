@@ -1,0 +1,55 @@
+# syntax=docker/dockerfile:1.7
+# infra/Dockerfile.frontend — Privacy-Optimised RAG React UI.
+# Owner: ACCT-02 (DevOps). Task 9 — Docker containerization.
+#
+# Build from the REPO ROOT (vite's @shared alias resolves ../shared):
+#   docker build -f infra/Dockerfile.frontend \
+#     --build-arg VITE_API_URL=https://<your-app>.fly.dev \
+#     -t rag-frontend .
+#
+# NOTE: Vite inlines VITE_* variables at BUILD time. Rebuild the image when
+# the API origin changes — runtime env vars have no effect on the bundle.
+# The default is EMPTY: the bundle then calls /api on its own origin and the
+# nginx proxy (infra/nginx.conf) forwards to the backend — works on any port.
+
+# ── Stage 1: build ───────────────────────────────────────────────────────────
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Install deps from the lockfile first for layer caching.
+COPY front/package.json front/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+
+# App sources + PM-owned shared contracts (imported via the @shared alias).
+COPY front/ ./
+COPY shared/ /shared/
+
+# Browser-reachable API origin baked into the bundle (see header note).
+# Empty = same-origin requests, proxied by nginx to the backend.
+ARG VITE_API_URL=
+ENV VITE_API_URL=${VITE_API_URL}
+
+# tsc --noEmit + vite build (package.json "build" script).
+RUN npm run build
+
+# ── Stage 2: serve ───────────────────────────────────────────────────────────
+FROM nginx:1.27-alpine AS runtime
+
+# SPA routing, gzip, security headers, immutable asset caching.
+COPY infra/nginx.conf /etc/nginx/conf.d/default.conf
+
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+# Non-root hardening is intentionally skipped: the official nginx image binds
+# port 80 and its master process already drops worker privileges to `nginx`.
+
+EXPOSE 80
+
+# Explicit 127.0.0.1: nginx only listens on IPv4 (`listen 80;`), while
+# alpine resolves `localhost` to ::1 first — busybox wget then reports
+# connection refused and the container reads as unhealthy.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD wget -qO /dev/null http://127.0.0.1/ || exit 1
+
+CMD ["nginx", "-g", "daemon off;"]

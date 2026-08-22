@@ -1,0 +1,76 @@
+# syntax=docker/dockerfile:1.7
+# infra/Dockerfile.backend — Privacy-Optimised RAG FastAPI backend.
+# Owner: ACCT-02 (DevOps). Task 9 — Docker containerization.
+#
+# Build from the REPO ROOT (needs back/, shared/, infra/):
+#   docker build -f infra/Dockerfile.backend -t rag-backend .
+#
+# NOTE: for fully reproducible builds, pin the base images by digest
+# (python:3.11.9-slim@sha256:<digest>) once the digest is recorded in CI.
+
+# ── Stage 1: dependency builder ──────────────────────────────────────────────
+# Compiles C-extension wheels (asyncpg, cryptography) in a throwaway layer so
+# toolchains never ship in the runtime image.
+FROM python:3.11.9-slim AS builder
+
+ENV PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    ca-certificates \
+    zstd \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+COPY back/requirements.txt .
+
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/pip install --upgrade pip \
+    && /opt/venv/bin/pip install -r requirements.txt
+
+# ── Stage 2: runtime ─────────────────────────────────────────────────────────
+FROM python:3.11.9-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH" \
+    HOME="/home/appuser"
+
+# curl: /healthz probes + Ollama readiness polling in start.sh.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    ca-certificates \
+    zstd \
+    && rm -rf /var/lib/apt/lists/*
+
+# Ollama binary — used ONLY in embedded mode
+RUN curl -fsSL https://ollama.com/install.sh | sh
+
+COPY --from=builder /opt/venv /opt/venv
+
+WORKDIR /app
+
+# Application code + PM-owned shared contracts (imported as `shared.contracts`).
+COPY back/app ./app
+COPY shared/contracts ./shared/contracts
+COPY infra/scripts/ ./infra/scripts/
+
+# Create appuser/group before using chown
+RUN groupadd -r appuser && useradd -r -g appuser -m appuser \
+    && chmod +x ./infra/scripts/*.sh \
+    && mkdir -p /app/data/corpus \
+    && chown -R appuser:appuser /app /home/appuser
+
+# Security: never run the API as root.
+USER appuser
+
+EXPOSE 8000
+
+# Liveness probe (compose healthcheck also defined — Docker-level fallback).
+HEALTHCHECK --interval=15s --timeout=5s --start-period=120s --retries=3 \
+    CMD curl -fsS "http://localhost:${PORT:-8000}/healthz" || exit 1
+
+# Entrypoint starts Ollama (embedded mode only), waits for readiness and
+# model availability, then execs uvicorn.
+CMD ["./infra/scripts/start.sh"]

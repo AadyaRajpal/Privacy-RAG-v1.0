@@ -1,0 +1,38 @@
+# .dockerignore — repo-root build context for infra/Dockerfile.* (Task 9).
+# Keeps images lean and guarantees no secrets/venv junk enter build layers.
+
+# VCS / IDE
+.git/
+.gitignore
+.qoder/
+.pytest_cache/
+**/.pytest_cache/
+
+# Python
+.venv/
+**/__pycache__/
+**/*.pyc
+**/.env
+back/.env
+
+# Node
+front/node_modules/
+front/dist/
+front/.env
+front/.env.local
+**/npm-debug.log*
+
+# Local data & compose artifacts
+data/
+*.log
+
+# Planning / docs — not needed in images
+Phase 1/
+Phase 2 — Planning & Account Prompts/
+Phase 3 — Implementation, Testing, Review, PM (28 files)/
+Skills/
+docs/
+
+# Docker itself
+docker-compose.yml
+Dockerfile*

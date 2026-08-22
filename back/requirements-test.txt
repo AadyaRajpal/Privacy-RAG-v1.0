@@ -1,0 +1,5 @@
+# Test-only dependencies — Privacy-Optimised RAG System (Task 7).
+# Install: pip install -r requirements-test.txt
+pytest==9.1.1
+pytest-asyncio==1.4.0
+pytest-timeout==2.5.0

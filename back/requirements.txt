@@ -1,0 +1,18 @@
+# Backend runtime dependencies — Privacy-Optimised RAG System.
+# Verified against the Day-2 API shell (app.main) smoke test.
+fastapi==0.141.1
+uvicorn[standard]==0.52.3
+pydantic==2.13.4
+pydantic-settings==2.15.0
+SQLAlchemy==2.0.52
+asyncpg==0.31.0
+pgvector==0.5.0
+httpx==0.28.1
+python-jose[cryptography]==3.5.0
+python-multipart==0.0.20
+# Document-format parsers (app/ingestion/parsers.py imports them lazily,
+# but every advertised upload format must work in production).
+pdfminer.six==20231228
+beautifulsoup4==4.12.3
+pandas==2.2.2
+python-docx==1.1.2

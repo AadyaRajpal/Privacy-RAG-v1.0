@@ -1,0 +1,150 @@
+# docker-compose.yml — Privacy-Optimised RAG local/self-hosted stack.
+# Owner: ACCT-02 (DevOps). Task 9 — Docker containerization.
+#
+# Usage:
+#   cp .env.example .env   # then set POSTGRES_PASSWORD + real values
+#   docker compose up -d --build
+#
+#   frontend  -> http://localhost:3000
+#   backend   -> http://localhost:8000  (/healthz, /readyz, /docs in dev mode)
+#
+# Topology: frontend -> backend -> { db, ollama }. The db service is
+# intentionally NOT published to the host (NFR-3.2 — DB never on a public
+# interface); it is reachable only on the private `rag-net` network.
+name: privacy-rag
+
+services:
+  # ── PostgreSQL 15 + pgvector (ACCT-01 schema target) ──────────────────────
+  db:
+    image: pgvector/pgvector:pg15
+    container_name: rag-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-rag_db}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # First-boot hook: CREATE EXTENSION vector (idempotent).
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01_pgvector.sql:ro
+    networks:
+      - rag-net
+    # NO ports: section — DB stays on the private compose network (NFR-3.2).
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  # ── Ollama model server (sidecar; backend talks to http://ollama:11434) ──
+  ollama:
+    image: ollama/ollama:latest   # pin a release tag in CI for reproducibility
+    container_name: rag-ollama
+    restart: unless-stopped
+    environment:
+      # Sized for the 8GB machine budget / 50-user target (Task 8 tuning).
+      OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-2}
+    volumes:
+      # Model blobs persist across container rebuilds — no re-download.
+      - ollama_models:/root/.ollama
+    networks:
+      - rag-net
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  # ── One-shot schema bootstrap (tables + pgvector extension) ───────────────
+  db-migrate:
+    image: rag-backend:latest
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.backend
+    container_name: rag-db-migrate
+    restart: "no"
+    entrypoint: ["/app/infra/scripts/migrate.sh"]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-rag}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-rag_db}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - rag-net
+
+  # ── FastAPI backend ────────────────────────────────────────────────────────
+  backend:
+    image: rag-backend:latest
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.backend
+    container_name: rag-backend
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENVIRONMENT: "development"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PORT: "8000"
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-rag}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-rag_db}
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_GEN_MODEL: ${OLLAMA_GEN_MODEL:-llama3.2:3b}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-nomic-embed-text}
+      INGEST_BASE_DIR: /app/data/corpus
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-["http://localhost:3000","http://localhost:5173"]}
+      CF_ACCESS_TEAM_DOMAIN: ${CF_ACCESS_TEAM_DOMAIN:-}
+      CF_ACCESS_AUD: ${CF_ACCESS_AUD:-}
+      AUTH_ENABLED: "false"
+      DISABLE_AUTH: "true"
+      RBAC_ENABLED: "false"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/corpus:/app/data/corpus
+      - ./back/app:/app/app
+    depends_on:
+      db:
+        condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
+      ollama:
+        condition: service_started
+    networks:
+      - rag-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+  # ── React frontend (nginx) ─────────────────────────────────────────────────
+  frontend:
+    image: rag-frontend:latest
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.frontend
+      # Empty = same-origin /api calls; nginx proxies them to the backend,
+      # so the bundle works no matter which host/port the stack runs on.
+      args:
+        VITE_API_URL: ""
+    container_name: rag-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - rag-net
+
+volumes:
+  pgdata:
+  ollama_models:
+
+networks:
+  rag-net:
+    driver: bridge
