@@ -884,13 +884,18 @@ class Repository:
             )
 
     async def get_chargeback_summary(
-        self, period: str | None = None, email: str | None = None
+        self,
+        period: str | None = None,
+        email: str | None = None,
+        department: str | None = None,
     ) -> list[dict[str, Any]]:
         """Rows from the chargeback_summary materialised view.
 
         ``period`` filters by billing month in ``YYYY-MM`` form; ``email``
-        narrows to a single user. Admin-only at the API layer — the view
-        spans all users by design (that is what chargeback means).
+        narrows to a single user; ``department`` narrows to one email
+        domain (an ``@``-bearing value is treated as an exact email).
+        Admin-only at the API layer — the view spans all users by design
+        (that is what chargeback means).
         """
         sql = (
             "SELECT to_char(billing_period, 'YYYY-MM') AS billing_period,"
@@ -905,6 +910,12 @@ class Repository:
         if email is not None:
             sql += " AND email = :email"
             params["email"] = email
+        if department is not None:
+            if "@" in department:
+                sql += " AND email = :department"
+            else:
+                sql += " AND split_part(email, '@', 2) = :department"
+            params["department"] = department
         sql += " ORDER BY billing_period DESC, email, model_used"
         rows = (await self.session.execute(text(sql), params)).mappings().all()
         return [
@@ -920,10 +931,15 @@ class Repository:
         ]
 
     async def export_chargeback_csv(
-        self, period: str | None = None, email: str | None = None
+        self,
+        period: str | None = None,
+        email: str | None = None,
+        department: str | None = None,
     ) -> str:
         """The chargeback summary as CSV text (header + rows)."""
-        rows = await self.get_chargeback_summary(period=period, email=email)
+        rows = await self.get_chargeback_summary(
+            period=period, email=email, department=department
+        )
         buf = io.StringIO()
         writer = csv.writer(buf)
         writer.writerow(

@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     OLLAMA_EMBED_MODEL: str = "nomic-embed-text"
     ENVIRONMENT: Literal["development", "production"] = "production"
     ALLOWED_ORIGINS: list[str] = Field(default_factory=list)
+    #: Emails allowed to hit admin-only endpoints (V3 L13 chargeback).
+    #: Empty list = admin routes deny everyone (fail closed).
+    ADMIN_EMAILS: list[str] = Field(default_factory=list)
     LOG_LEVEL: str = "INFO"
     PORT: int = 8000
 

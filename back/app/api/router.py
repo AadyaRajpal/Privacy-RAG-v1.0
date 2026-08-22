@@ -37,7 +37,7 @@ import uuid as uuid_lib
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
 # Starlette's own class — request.form() yields starlette instances, and
 # fastapi.UploadFile is a subclass, so isinstance(..., fastapi.UploadFile)
@@ -46,7 +46,7 @@ from starlette.datastructures import UploadFile
 
 from ..agents.lint.graph import LintAgent
 from ..core.config import settings
-from ..core.dependencies import get_repo, get_repo_or_service
+from ..core.dependencies import get_current_user, get_repo, get_repo_or_service
 from ..core.logging import get_structured_logger
 from ..core.rate_limit import ingest_limiter, query_limiter
 from ..database.repository import Repository
@@ -305,7 +305,17 @@ async def ingest(
     
     # Corpus changed — clear answer cache
     await query_cache.clear()
-    
+
+    # V3 L13: publish billing facts for the activity middleware. Embeddings
+    # are billed per request (local model, no token counter), never text.
+    request.state.activity_meta = {
+        "user_id": repo.user_id,
+        "action": "ingest",
+        "project": project,
+        "model_used": settings.OLLAMA_EMBED_MODEL,
+        "tokens_used": 0,
+    }
+
     return IngestBatchResponse(
         results=[
             IngestResult(
@@ -413,6 +423,20 @@ async def query(
                 sse_queue=queue,
                 abort_event=abort_event,
             )
+            # V3 L13: publish billing facts for the activity middleware.
+            # Token/model attribution comes from the L6 router's last
+            # generation; cached replays cost zero tokens. Never text.
+            gen_router = getattr(agent.generation, "router", None)
+            gen_meta = getattr(gen_router, "last_meta", {}) or {}
+            request.state.activity_meta = {
+                "user_id": user_id,
+                "action": "query",
+                "project": project,
+                "model_used": None if state.cached else gen_meta.get("model_used"),
+                "tokens_used": (
+                    0 if state.cached else int(gen_meta.get("tokens_used") or 0)
+                ),
+            }
             await queue.put(QueryAgent.drain_done_event(state))
         except asyncio.CancelledError:
             raise
@@ -523,3 +547,66 @@ async def eval_drilldown(
     if drilldown is None:
         raise HTTPException(status_code=404, detail="Eval record not found")
     return drilldown
+
+
+# ── Admin: chargeback (V3 L13) ─────────────────────────────────────────
+
+#: Billing period is a calendar month — reject anything else before SQL.
+_PERIOD_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+
+
+async def require_admin(user=Depends(get_current_user)):
+    """Gate for admin-only routes: the authenticated email must be on the
+    ``ADMIN_EMAILS`` allowlist. Service accounts never qualify (the plan
+    says "admin JWT only"); an empty allowlist denies everyone — fail
+    closed, matching the RBAC middleware's posture."""
+    admins = {e.strip().lower() for e in settings.ADMIN_EMAILS if e.strip()}
+    if (
+        getattr(user, "is_service_account", False)
+        or not admins
+        or str(getattr(user, "email", "")).strip().lower() not in admins
+    ):
+        logger.warning("admin_denied", user_id=getattr(user, "user_id", None))
+        raise HTTPException(status_code=403, detail="Access denied")
+    return user
+
+
+@router.get("/admin/chargeback")
+async def chargeback_summary(
+    request: Request,
+    period: str | None = None,
+    department: str | None = None,
+    refresh: bool = False,
+    admin=Depends(require_admin),
+    repo: Repository = Depends(get_repo),
+):
+    """Cross-tenant usage summary from the chargeback_summary materialised
+    view (billing period, email, model, requests, tokens, latency).
+
+    * ``period`` — ``YYYY-MM`` billing month (optional)
+    * ``department`` — email domain filter; an ``@``-bearing value is an
+      exact email match
+    * ``refresh=true`` — rebuild the materialised view first (CONCURRENTLY)
+    * ``Accept: text/csv`` — CSV export; anything else returns JSON
+
+    Admin allowlist enforced by :func:`require_admin`; the view itself is
+    not RLS-scoped — that is the point of chargeback.
+    """
+    if period is not None and not _PERIOD_RE.fullmatch(period):
+        raise HTTPException(status_code=422, detail="Invalid request parameters")
+    logger.info("chargeback_requested", period=period, department=department)
+    if refresh:
+        await repo.refresh_chargeback_view()
+    if "text/csv" in request.headers.get("accept", "").lower():
+        csv_text = await repo.export_chargeback_csv(
+            period=period, department=department
+        )
+        return Response(
+            content=csv_text,
+            media_type="text/csv",
+            headers={
+                "Content-Disposition": 'attachment; filename="chargeback.csv"'
+            },
+        )
+    rows = await repo.get_chargeback_summary(period=period, department=department)
+    return {"period": period, "department": department, "rows": rows}

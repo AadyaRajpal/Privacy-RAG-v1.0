@@ -31,6 +31,7 @@ from app.core.config import settings
 from app.core.db import check_db, dispose_engine
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
+from app.middleware.activity import ActivityTrackingMiddleware
 
 logger = configure_logging(settings.LOG_LEVEL)
 
@@ -102,6 +103,11 @@ def create_app() -> FastAPI:
         )
         response.headers["X-Request-ID"] = request_id
         return response
+
+    # V3 L13: activity tracking on the billable routes. Added before the
+    # RBAC/security layers so it sits INSIDE them — rejected requests never
+    # reach it, and its latency covers the full route + stream lifetime.
+    app.add_middleware(ActivityTrackingMiddleware)
 
     # ACCT-06 (VS-4): fail-closed RBAC gate (no credentials → 401 before
     # any route handler; service tokens only on service-allowed routes),
