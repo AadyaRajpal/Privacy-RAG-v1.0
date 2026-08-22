@@ -15,6 +15,9 @@ set -euo pipefail
 
 PORT="${PORT:-8000}"
 LOG_LEVEL="${LOG_LEVEL:-info}"
+# Worker count is platform-driven (fly.toml sets WEB_CONCURRENCY). Default 1:
+# SSE + per-loop semaphores assume a single event loop per machine.
+WEB_CONCURRENCY="${WEB_CONCURRENCY:-1}"
 OLLAMA_BASE_URL="${OLLAMA_BASE_URL:-http://localhost:11434}"
 EMBED_MODEL="${OLLAMA_EMBED_MODEL:-nomic-embed-text}"
 GEN_MODEL="${OLLAMA_GEN_MODEL:-llama3.2:3b}"
@@ -82,13 +85,14 @@ if curl -sf "${OLLAMA_BASE_URL}/api/tags" > /dev/null 2>&1; then
 fi
 
 # ── Start the API server ─────────────────────────────────────────────────────
-# Single worker: stateless app, horizontal scaling happens at the platform
-# level. SSE streams require keep-alive longer than the default 5s.
-log "starting uvicorn on :${PORT}"
+# Stateless app — horizontal scaling happens at the platform level
+# (Fly min_machines_running / compose replicas). SSE streams require
+# keep-alive longer than the default 5s.
+log "starting uvicorn on :${PORT} (workers: ${WEB_CONCURRENCY})"
 exec uvicorn app.main:app \
     --host 0.0.0.0 \
     --port "${PORT}" \
-    --workers 1 \
+    --workers "${WEB_CONCURRENCY}" \
     --timeout-keep-alive 75 \
     --log-level "${LOG_LEVEL}" \
     --access-log \

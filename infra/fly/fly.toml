@@ -1,0 +1,67 @@
+# Fly.io deployment config — V3 Layer 5 (backend).
+#
+# Deploy from the REPO ROOT (build needs back/, shared/, infra/):
+#   fly launch --name privacy-rag --region lhr --config infra/fly/fly.toml \
+#              --dockerfile infra/Dockerfile.backend --no-deploy
+#   fly deploy --config infra/fly/fly.toml
+#
+# Secrets (never in this file):
+#   fly secrets set DATABASE_URL=... CF_ACCESS_TEAM_DOMAIN=... CF_ACCESS_AUD=... \
+#                   ADMIN_EMAILS='["you@example.com"]'
+#
+# Volumes (create once):
+#   fly volumes create privacy_rag_models   --region lhr --size 10
+#   fly volumes create privacy_rag_corpus   --region lhr --size 1
+
+app = "privacy-rag"
+primary_region = "lhr"
+
+[env]
+  ENVIRONMENT = "production"
+  PORT = "8000"
+  LOG_LEVEL = "info"
+  # Embedded Ollama mode: start.sh detects localhost and launches
+  # `ollama serve` inside the machine (models persist on the volume).
+  OLLAMA_BASE_URL = "http://localhost:11434"
+  OLLAMA_GEN_MODEL = "llama3.2:3b"
+  OLLAMA_EMBED_MODEL = "nomic-embed-text"
+  OLLAMA_NUM_PARALLEL = "2"
+  INGEST_BASE_DIR = "/app/data/corpus"
+  # Single uvicorn worker: SSE + per-loop semaphores assume one event loop;
+  # scale horizontally via min_machines_running instead.
+  WEB_CONCURRENCY = "1"
+
+[http_service]
+  internal_port = 8000
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[http_service.checks]]
+  grace_period = "10s"
+  interval = "15s"
+  method = "GET"
+  path = "/healthz"
+
+# Readiness watch: DB up + models pulled. Failing /readyz doesn't kill the
+# machine (Fly only acts on the liveness check) but surfaces first-boot
+# model-pull progress in the dashboard.
+[[http_service.checks]]
+  grace_period = "60s"
+  interval = "30s"
+  timeout = "5s"
+  method = "GET"
+  path = "/readyz"
+
+[deploy]
+  strategy = "rolling"
+
+# Ollama model blobs — survive redeploys, no re-download of multi-GB models.
+[[mounts]]
+  source = "privacy_rag_models"
+  destination = "/home/appuser/.ollama"
+
+# Ingested corpus — the files behind the documents table.
+[[mounts]]
+  source = "privacy_rag_corpus"
+  destination = "/app/data/corpus"

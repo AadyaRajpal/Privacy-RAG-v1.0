@@ -1,0 +1,28 @@
+# Fly.io build-context ignore list (V3 L5).
+# Applies when the build context is infra/fly; a repo-root deploy uses the
+# root .dockerignore instead. Keep both in sync.
+
+.git
+.github
+.venv
+.pytest_cache
+__pycache__
+*.pyc
+
+# Frontend — deployed separately to Cloudflare Pages.
+front/node_modules
+front/dist
+
+# Local data & env — never leave the workstation.
+data
+.env
+.env.*
+!.env.example
+
+# Docs / planning material has no business in the runtime image.
+"Phase 1"
+"Phase 2*"
+"Phase 3*"
+Skills
+.qoder
+*.pdf
