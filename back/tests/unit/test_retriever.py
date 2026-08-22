@@ -11,7 +11,7 @@ import pytest
 
 from app.database.repository import ChunkSearchResult
 from app.query.retriever import INF_RANK, MAX_EXPANSION_VARIANTS, RetrievalService
-from tests.fakes import FakeEmbeddingService, USER_A
+from tests.fakes import USER_A, FakeEmbeddingService
 
 
 class SearchRecordingRepo:

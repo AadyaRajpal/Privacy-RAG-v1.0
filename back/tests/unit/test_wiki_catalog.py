@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import uuid as uuid_lib
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -80,7 +80,7 @@ def test_parse_key_concepts_missing_or_empty():
 # ── format_log_entry / render_wiki_index ────────────────────────────────────
 
 def test_format_log_entry_is_dated_single_line():
-    now = datetime(2026, 8, 22, 12, 0, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 8, 22, 12, 0, 0, tzinfo=UTC)
     line = format_log_entry("ingest", "pages=5", now=now)
     assert line == "- 2026-08-22T12:00:00+00:00 ingest pages=5\n"
 

@@ -7,7 +7,7 @@ live PostgreSQL is required, and no test opens a raw DB connection.
 from __future__ import annotations
 
 import uuid as uuid_lib
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
@@ -197,7 +197,7 @@ async def test_get_wiki_page_maps_contract_shape(repo, mock_session):
         content="graph index",
         project="corpus",
         source_document_id=None,
-        created_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        created_at=datetime(2026, 1, 1, tzinfo=UTC),
         namespace="summaries",
     )
     page = await repo.get_wiki_page(str(page_id), USER_ID)
@@ -228,7 +228,7 @@ async def test_get_session_returns_metadata_dict(repo, mock_session):
         session_id=sid,
         user_id=uuid_lib.UUID(USER_ID),
         project="p",
-        created_at=datetime(2026, 1, 2, tzinfo=timezone.utc),
+        created_at=datetime(2026, 1, 2, tzinfo=UTC),
     )
     meta = await repo.get_session(str(sid), USER_ID)
     assert meta == {
@@ -261,7 +261,7 @@ async def test_get_session_history_maps_contract_turns(repo, mock_session):
             "hallucination_blocked": False,
             "result": "pass",
         },
-        created_at=datetime(2026, 1, 3, tzinfo=timezone.utc),
+        created_at=datetime(2026, 1, 3, tzinfo=UTC),
     )
     mock_session.scalars.return_value = SimpleNamespace(all=lambda: [row])
     turns = await repo.get_session_history(str(row.session_id), USER_ID)
@@ -292,7 +292,7 @@ async def test_write_eval_log_accepts_whitelisted_columns(repo, mock_session):
 
 
 async def test_get_eval_trends_backfills_missing_days(repo, mock_session):
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(UTC).date()
     mock_session.execute.return_value = FakeResult(
         rows=[
             {
@@ -329,7 +329,7 @@ async def test_get_eval_drilldown_truncates_answer_preview(repo, mock_session):
         query="how does HNSW work?",
         answer="x" * 300,
         citations=[],
-        created_at=datetime(2026, 1, 4, tzinfo=timezone.utc),
+        created_at=datetime(2026, 1, 4, tzinfo=UTC),
     )
     mock_session.execute.return_value = FakeResult(rows=[], first=(log, turn))
     drilldown = await repo.get_eval_drilldown(str(qid), USER_ID)

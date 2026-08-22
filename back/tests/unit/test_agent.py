@@ -28,11 +28,11 @@ from app.query.agent import (
 )
 from app.query.retriever import RetrievedChunk
 from tests.fakes import (
+    USER_A,
     FakeEmbeddingService,
     FakeGenerationService,
     FakeRepository,
     FakeStore,
-    USER_A,
 )
 
 

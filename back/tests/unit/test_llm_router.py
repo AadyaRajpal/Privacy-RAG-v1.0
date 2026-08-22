@@ -17,7 +17,7 @@ import time
 
 import pytest
 
-from app.llm_router.policy import PolicyLoader, PolicyLoadError, RouterPolicy
+from app.llm_router.policy import PolicyLoader, PolicyLoadError
 from app.llm_router.providers import GenerationResult, ProviderError
 from app.llm_router.router import LLMRouter, RouterExhaustedError
 

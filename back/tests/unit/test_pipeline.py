@@ -9,7 +9,7 @@ is exercised through the real code paths.
 from __future__ import annotations
 
 import uuid as uuid_lib
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -22,7 +22,7 @@ from app.ingestion.pipeline import (
     ingest_file,
     ingest_project,
 )
-from tests.fakes import FakeEmbeddingService, FakeRepository, FakeStore, USER_A
+from tests.fakes import USER_A, FakeEmbeddingService, FakeRepository, FakeStore
 
 
 @pytest.fixture
