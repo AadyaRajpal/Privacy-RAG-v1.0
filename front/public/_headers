@@ -1,0 +1,19 @@
+# Cloudflare Pages response headers (V3 L2) — mirrors the backend's
+# SecurityHeadersMiddleware so both surfaces are equally hardened.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  X-XSS-Protection: 1; mode=block
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: geolocation=(), microphone=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.pages.dev https://*.fly.dev
+
+# Hashed Vite assets are immutable — cache for a year.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The SPA shell must revalidate so deployments propagate immediately.
+/index.html
+  Cache-Control: no-cache

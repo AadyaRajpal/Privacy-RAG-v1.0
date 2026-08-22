@@ -1,0 +1,14 @@
+# Wrangler config — Cloudflare Pages deployment (V3 Layer 2).
+#
+# Deploy from /front:
+#   npm run build
+#   npx wrangler pages deploy dist --project-name=privacy-rag
+#
+# The API is NOT served from Pages: /api/* is proxied to the Fly.io
+# backend via public/_redirects (see that file for the target host).
+
+name = "privacy-rag"
+compatibility_date = "2026-08-01"
+
+# Vite's build output directory (vite.config.ts default `dist/`).
+pages_build_output_dir = "dist"

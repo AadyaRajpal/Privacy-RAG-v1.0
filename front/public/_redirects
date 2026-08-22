@@ -1,0 +1,10 @@
+# Cloudflare Pages redirects — SPA routing + API proxy (V3 L2).
+# Order matters: first match wins.
+
+# 1. API proxy → Fly.io backend BEHIND Cloudflare Access (V3 L4).
+#    Replace the hostname with your CF Access application domain.
+#    Status 200 = Pages proxies the request instead of redirecting.
+/api/*  https://api.privacy-rag.example.com/:splat  200
+
+# 2. SPA fallback — react-router owns client-side paths.
+/*      /index.html                                 200

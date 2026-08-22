@@ -1,0 +1,18 @@
+# Cloudflare Pages project config — V3 Layers 2 & 4 (reference copy).
+#
+# The deployment copy lives at /front/wrangler.toml next to the build.
+# This infra-side copy documents the project settings for operators and
+# CI (Phase 9 runs `wrangler pages deploy` from /front).
+#
+# One-time setup:
+#   1. wrangler login
+#   2. wrangler pages project create privacy-rag --production-branch main
+#   3. Put the CF Access application in front of the Fly.io origin
+#      (see access_policy.md) and point _redirects at that hostname.
+
+name = "privacy-rag"
+compatibility_date = "2026-08-01"
+pages_build_output_dir = "dist"
+
+# Production = main branch (CI deploys on merge); PR previews get their
+# own *.pages.dev subdomains automatically.
