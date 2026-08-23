@@ -5,7 +5,6 @@
 import { useEffect, useRef } from 'react';
 import type { Citation } from '@shared/contracts/shared_schemas';
 import { BlockedAnswerView } from './BlockedAnswerView';
-import { CitationBubble } from './CitationBubble';
 import { WarnAnswerView } from './WarnAnswerView';
 
 export interface ChatMessage {
@@ -20,10 +19,8 @@ export interface ChatMessage {
 
 export function StreamingMessage({
   message,
-  onCitationClick,
 }: {
   message: ChatMessage;
-  onCitationClick: (citation: Citation) => void;
 }) {
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -50,21 +47,6 @@ export function StreamingMessage({
       </p>
 
       {message.evalResult === 'warn' && !message.isStreaming && <WarnAnswerView />}
-
-      {message.citations.length > 0 && !message.isStreaming && (
-        <div className="mt-3 border-t border-gray-100 pt-3">
-          <p className="mb-1 text-xs text-gray-500">Sources:</p>
-          <div className="flex flex-wrap gap-2" aria-label="Source citations">
-            {message.citations.map((citation) => (
-              <CitationBubble
-                key={citation.chunk_id}
-                citation={citation}
-                onClick={() => onCitationClick(citation)}
-              />
-            ))}
-          </div>
-        </div>
-      )}
 
       <div ref={endRef} />
     </div>

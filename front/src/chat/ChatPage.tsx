@@ -9,23 +9,17 @@
 // Documents/Dashboard and back no longer resets the conversation, and an
 // in-flight answer keeps streaming while the user is on another page.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import type { Citation, WikiPage } from '@shared/contracts/shared_schemas';
-import { ApiError, AuthError as RestAuthError, getWikiPage } from '../lib/api-client';
 import { useTenant } from '../lib/tenant';
 import { ErrorMessage } from '../components/ui';
 import { chatStore, useChatState } from './chatStore';
 import { MessageInput } from './MessageInput';
 import { MessageList } from './MessageList';
-import { WikiPagePanel } from './WikiPagePanel';
 
 export function ChatPage() {
   const { project, sessionId } = useTenant();
   const { messages, isLoading, errorMsg } = useChatState(project);
-
-  const [wikiPage, setWikiPage] = useState<WikiPage | null>(null);
-  const [wikiError, setWikiError] = useState<string | null>(null);
 
   // Abort the stream only when the unmount is a tenant switch; plain route
   // navigation keeps the conversation (and stream) alive in the store.
@@ -42,21 +36,6 @@ export function ChatPage() {
 
   const handleSubmit = (query: string) => {
     if (project) void chatStore.startQuery(project, sessionId, query);
-  };
-
-  const handleCitationClick = async (citation: Citation) => {
-    setWikiError(null);
-    try {
-      const page = await getWikiPage(citation.wiki_page_id);
-      setWikiPage(page);
-    } catch (e) {
-      if (e instanceof RestAuthError) return; // redirect already triggered
-      setWikiError(
-        e instanceof ApiError && e.status === 404
-          ? 'This source page no longer exists.'
-          : 'Could not load the source page.',
-      );
-    }
   };
 
   if (!project) {
@@ -79,16 +58,13 @@ export function ChatPage() {
   return (
     <div className="flex h-full flex-col">
       <div className="flex-1 overflow-y-auto p-4">
-        <MessageList messages={messages} onCitationClick={handleCitationClick} />
+        <MessageList messages={messages} />
       </div>
 
       <div className="space-y-2 border-t border-gray-200 bg-white p-4">
         {errorMsg && <ErrorMessage message={errorMsg} />}
-        {wikiError && <ErrorMessage message={wikiError} />}
         <MessageInput onSubmit={handleSubmit} disabled={isLoading} />
       </div>
-
-      {wikiPage && <WikiPagePanel page={wikiPage} onClose={() => setWikiPage(null)} />}
     </div>
   );
 }

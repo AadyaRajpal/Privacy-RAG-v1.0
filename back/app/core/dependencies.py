@@ -86,6 +86,7 @@ async def get_db_context(
                 # Dev-bypass identities never touched the users table during
                 # auth (no DB round-trip) — provision the FK target now.
                 await repo.ensure_user(current_user.user_id, current_user.email)
+                await session.flush()  # Make user visible for FK checks
             yield DBContext(session=session, user_id=current_user.user_id)
             await session.commit()
         except Exception:
@@ -104,6 +105,7 @@ async def get_db_context_or_service(
             await repo.apply_rls_context()
             if not current_user.is_service_account:
                 await repo.ensure_user(current_user.user_id, current_user.email)
+                await session.flush()  # Make user visible for FK checks
             yield DBContext(session=session, user_id=current_user.user_id)
             await session.commit()
         except Exception:

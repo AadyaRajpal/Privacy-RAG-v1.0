@@ -1,16 +1,13 @@
 // frontend/src/chat/MessageList.tsx
 // Scrollable transcript. User messages right-aligned; assistant messages
-// render through StreamingMessage (streaming / citations / eval states).
+// render through StreamingMessage (streaming / eval states).
 
-import type { Citation } from '@shared/contracts/shared_schemas';
 import { StreamingMessage, type ChatMessage } from './StreamingMessage';
 
 export function MessageList({
   messages,
-  onCitationClick,
 }: {
   messages: ChatMessage[];
-  onCitationClick: (citation: Citation) => void;
 }) {
   if (messages.length === 0) {
     return (
@@ -32,7 +29,7 @@ export function MessageList({
         ) : (
           <div key={message.id} className="flex justify-start">
             <div className="max-w-[85%] rounded-lg border border-gray-200 bg-white px-4 py-3 shadow-sm">
-              <StreamingMessage message={message} onCitationClick={onCitationClick} />
+              <StreamingMessage message={message} />
             </div>
           </div>
         ),

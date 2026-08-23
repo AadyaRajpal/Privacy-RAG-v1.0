@@ -101,7 +101,7 @@ def _wiki_semaphore() -> asyncio.Semaphore:
 def _is_local_only(url: str) -> bool:
     """Guard: the Ollama endpoint must be a loopback address (privacy NFR)."""
     host = httpx.URL(url).host
-    return host in {"localhost", "127.0.0.1", "ollama", "::1", "0.0.0.0"}
+    return host in {"localhost", "127.0.0.1", "ollama", "::1", "0.0.0.0", "host.docker.internal"}
 
 
 # ── EmbeddingService ─────────────────────────────────────────────────────────
