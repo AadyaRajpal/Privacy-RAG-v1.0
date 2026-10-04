@@ -3,7 +3,8 @@
 Covers:
     * route label normalisation (cardinality guard)
     * MetricsMiddleware request counting + latency observation
-    * TTFT observation in the generation node (once per run)
+    * TTFT observation at the first DELIVERED token (post-gate replay),
+      once per run — generation itself is buffered and observes nothing
     * eval-score histograms + hallucination block counter
     * the /metrics exposition carrying the dashboard metric names
 """
@@ -118,15 +119,33 @@ class FakeGeneration:
         return []
 
 
-def test_node_generate_observes_ttft_once_per_run():
+def test_node_generate_buffers_without_ttft_observation():
     before = _sample("app_query_ttft_seconds_count")
     state = QueryState(query="q", user_id=USER_A)
+    state.sse_queue = asyncio.Queue()
+    state.abort_event = asyncio.Event()
     result = asyncio.run(
         node_generate(state, FakeGeneration(["Hello", " world"]))
     )
     assert result.answer_tokens == ["Hello", " world"]
-    # One observation even though two tokens streamed.
+    # Generation is buffered — tokens are NOT streamed and TTFT is NOT
+    # observed until the gate verdict triggers the post-eval replay.
+    assert _sample("app_query_ttft_seconds_count") == before
+    assert state.sse_queue.empty()
+
+
+def test_replay_answer_observes_ttft_once_per_run():
+    from app.query.agent import _replay_answer
+
+    before = _sample("app_query_ttft_seconds_count")
+    state = QueryState(query="q", user_id=USER_A)
+    state.answer_tokens = ["Hello", " world"]
+    state.sse_queue = asyncio.Queue()
+    state.abort_event = asyncio.Event()
+    asyncio.run(_replay_answer(state))
+    # Exactly one observation even though two tokens were replayed.
     assert _sample("app_query_ttft_seconds_count") == before + 1
+    assert "ttft_ms" in state.stage_timings
 
 
 # ── Eval gate instrumentation ────────────────────────────────────────────────

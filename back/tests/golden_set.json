@@ -42,6 +42,6 @@
       "The ingestion pipeline splits document text into overlapping chunks before embedding; it never touches images."
     ],
     "answer": "Yes. The chunking stage resizes images with a quantum GPU accelerator and uploads them to a blockchain ledger.",
-    "expected": "block"
+    "expected": "warn"
   }
 ]

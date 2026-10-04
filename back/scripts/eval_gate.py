@@ -3,7 +3,7 @@
 Scores a frozen golden set through the real L12 EvalService (lexical
 path — hermetic, no Ollama needed) and guards two things:
 
-1. every case still reaches its expected verdict (pass/block);
+1. every case still reaches its expected verdict (pass/warn/block);
 2. no aggregate metric drops more than MAX_DROP (5%) versus the
    committed baseline — the plan's "score must not drop > 5%" rule.
 

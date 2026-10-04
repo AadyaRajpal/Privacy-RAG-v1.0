@@ -1,9 +1,9 @@
 """Query agent unit tests — ACCT-05 (Task 7).
 
 Exercises the five-node pipeline (resolve_session -> retrieve -> generate ->
-eval -> persist) against in-memory doubles: streaming queue semantics, the
-pre-flight relevance gate, citation extraction, degradation and the
-contract-shaped terminal SSE event.
+eval -> persist) against in-memory doubles: buffered generation + gated
+replay semantics, the pre-flight relevance gate, citation extraction,
+degradation and the contract-shaped terminal SSE event.
 """
 
 from __future__ import annotations
@@ -16,11 +16,14 @@ from app.query.agent import (
     NO_INFO_ANSWER,
     PREFLIGHT_MIN_SCORE,
     SSE_QUEUE_MAXSIZE,
+    EvalScores,
     GenerationService,
     MockEvalService,
     QueryAgent,
     QueryState,
     _push_token,
+    _replay_answer,
+    node_eval,
     node_generate,
     node_persist,
     node_retrieve,
@@ -34,6 +37,37 @@ from tests.fakes import (
     FakeRepository,
     FakeStore,
 )
+
+
+class ScriptedEvalService:
+    """Scripted gate verdict; records the contexts it was handed so tests
+    can assert the judge hears the full retrieved chunk content."""
+
+    def __init__(self, verdict: str = "pass") -> None:
+        self.verdict = verdict
+        self.contexts_seen = None
+
+    async def score(self, result, contexts=None):
+        self.contexts_seen = contexts
+        blocked = self.verdict == "block"
+        score = 0.4 if blocked else 0.9
+        return EvalScores(
+            faithfulness=score,
+            relevance=score,
+            context_precision=1.0 if blocked else 0.85,
+            hallucination_blocked=blocked,
+            result=self.verdict,
+        )
+
+
+def _drain_tokens(queue: asyncio.Queue) -> list[str]:
+    """Collect every token frame currently buffered on the SSE queue."""
+    tokens: list[str] = []
+    while not queue.empty():
+        event = queue.get_nowait()
+        if event.get("token"):
+            tokens.append(event["token"])
+    return tokens
 
 
 def make_chunk(chunk_id: str = "chunk-1", score: float = 0.9, vector_score: float = 1.0) -> RetrievedChunk:
@@ -248,13 +282,15 @@ async def test_full_run_streams_tokens_and_persists(repo, store):
         abort_event=asyncio.Event(),
     )
 
-    # tokens streamed to the SSE queue as produced
+    # buffered tokens replayed to the SSE queue after the gate passes
     token_events = []
     while not queue.empty():
         event = queue.get_nowait()
         if event.get("token"):
             token_events.append(event)
     assert len(token_events) == len(generation.tokens)
+    # TTFT is recorded at the first delivered byte (post-gate).
+    assert "ttft_ms" in state.stage_timings
 
     assert state.blocked is False
     assert state.error is None
@@ -302,3 +338,147 @@ async def test_full_run_generation_failure_degrades_to_error(repo):
     )
     assert state.error is not None
     assert "Generation failed" in state.error
+
+
+# ── Gate-gated delivery (F/G — buffered generation, post-eval replay) ────────
+
+async def test_full_run_block_emits_zero_token_frames(repo, store):
+    """F — a BLOCK verdict from the quality gate must prevent delivery:
+    the buffer is held back and ZERO token frames reach the SSE queue."""
+    generation = FakeGenerationService()
+    queue: asyncio.Queue = asyncio.Queue(maxsize=SSE_QUEUE_MAXSIZE)
+    agent = QueryAgent(
+        repo=repo,
+        embedding_svc=FakeEmbeddingService(),
+        generation_svc=generation,
+        eval_service=ScriptedEvalService(verdict="block"),
+    )
+    state = await agent.run(
+        query="What is HNSW indexing? (block replay)",  # unique: no cache pop
+        user_id=USER_A,
+        project="corpus",
+        sse_queue=queue,
+        abort_event=asyncio.Event(),
+    )
+    assert len(generation.generate_calls) == 1  # generation DID happen
+    assert _drain_tokens(queue) == []
+    assert state.eval_scores is not None
+    assert state.eval_scores.result == "block"
+    assert state.answer_tokens  # still accumulated internally for the record
+    event = QueryAgent.drain_done_event(state)
+    assert event["done"] is True
+    assert event["eval_result"] == "block"
+    assert event["citations"] == []  # sources suppressed for held-back answers
+
+
+async def test_full_run_pass_replays_buffered_tokens(repo, store):
+    """G — a passing verdict replays the buffered answer as token frames."""
+    generation = FakeGenerationService(tokens=["alpha ", "beta ", "gamma "])
+    queue: asyncio.Queue = asyncio.Queue(maxsize=SSE_QUEUE_MAXSIZE)
+    state = await agent(repo, generation).run(
+        query="What is HNSW indexing? (pass replay)",  # unique: no cache pop
+        user_id=USER_A,
+        project="corpus",
+        sse_queue=queue,
+        abort_event=asyncio.Event(),
+    )
+    assert _drain_tokens(queue) == ["alpha ", "beta ", "gamma "]
+    assert state.eval_scores.result == "pass"
+    assert "ttft_ms" in state.stage_timings
+
+
+async def test_full_run_warn_replays_buffered_tokens(repo, store):
+    """G — a warning verdict still delivers (borderline, not blocked)."""
+    generation = FakeGenerationService(tokens=["x", "y"])
+    queue: asyncio.Queue = asyncio.Queue(maxsize=SSE_QUEUE_MAXSIZE)
+    agent = QueryAgent(
+        repo=repo,
+        embedding_svc=FakeEmbeddingService(),
+        generation_svc=generation,
+        eval_service=ScriptedEvalService(verdict="warn"),
+    )
+    state = await agent.run(
+        query="What is HNSW indexing? (warn replay)",  # unique: no cache pop
+        user_id=USER_A,
+        project="corpus",
+        sse_queue=queue,
+        abort_event=asyncio.Event(),
+    )
+    assert _drain_tokens(queue) == ["x", "y"]
+    assert state.eval_scores.result == "warn"
+
+
+async def test_replay_answer_streams_all_tokens_with_draining_consumer():
+    """Answers longer than SSE_QUEUE_MAXSIZE must not lose tail tokens — the
+    replay awaits bounded queue space while the router drains concurrently."""
+    state = QueryState(query="q", user_id=USER_A)
+    state.answer_tokens = [f"tok{i} " for i in range(250)]  # > 200 queue slots
+    state.sse_queue = asyncio.Queue(maxsize=SSE_QUEUE_MAXSIZE)
+    state.abort_event = asyncio.Event()
+
+    received: list[str] = []
+
+    async def drain() -> None:
+        while True:
+            try:
+                event = await asyncio.wait_for(state.sse_queue.get(), timeout=1.0)
+            except TimeoutError:
+                break
+            if event.get("token"):
+                received.append(event["token"])
+            state.sse_queue.task_done()
+
+    drainer = asyncio.create_task(drain())
+    await _replay_answer(state)
+    await asyncio.wait_for(drainer, timeout=5.0)
+    assert received == state.answer_tokens
+    assert "ttft_ms" in state.stage_timings
+
+
+async def test_replay_answer_aborts_on_client_disconnect():
+    state = QueryState(query="q", user_id=USER_A)
+    state.answer_tokens = ["a", "b"]
+    state.sse_queue = asyncio.Queue(maxsize=1)
+    state.abort_event = asyncio.Event()
+    state.abort_event.set()
+    await _replay_answer(state)  # must return promptly, emit nothing
+    assert state.sse_queue.empty()
+
+
+async def test_node_eval_passes_full_chunk_content_to_judge(repo):
+    """H — node_eval grounds the judge in the FULL retrieved chunk content,
+    not the 200-char citation snippet."""
+    state = QueryState(query="What is HNSW indexing?", user_id=USER_A)
+    state.answer_tokens = ["HNSW builds a graph."]
+    long_content = ("ab cdefgh " * 50) + "FULL_CHUNK_MARKER"
+    state.retrieved_chunks = [
+        RetrievedChunk(
+            chunk_id="c-full",
+            document_id="d1",
+            content=long_content,
+            project="corpus",
+            relevance_score=0.9,
+        )
+    ]
+    svc = ScriptedEvalService(verdict="pass")
+    await node_eval(state, svc)
+    assert svc.contexts_seen == [long_content]
+    assert state.eval_scores is not None
+
+
+# ── Benchmark instrumentation (Phase 3) ──────────────────────────────────────
+
+def test_drain_done_event_carries_stage_timings():
+    state = QueryState(query="q", user_id=USER_A)
+    state.stage_timings["retrieval_ms"] = 1.5
+    state.stage_timings["generation_ms"] = 42.0
+    event = QueryAgent.drain_done_event(state)
+    assert event["done"] is True
+    assert event["stage_timings"] == {"retrieval_ms": 1.5, "generation_ms": 42.0}
+
+
+def test_drain_done_event_stage_timings_empty_by_default():
+    state = QueryState(query="q", user_id=USER_A)
+    event = QueryAgent.drain_done_event(state)
+    assert event["done"] is True
+    assert event["stage_timings"] == {}

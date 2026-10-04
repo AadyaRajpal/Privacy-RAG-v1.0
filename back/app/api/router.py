@@ -511,6 +511,11 @@ async def query(
                     if agent_task.done():
                         # Terminal event raced the timeout — final drain below.
                         break
+                    # The gate holds token frames until the verdict, so a
+                    # query can idle for seconds with no events. Emit an SSE
+                    # comment keepalive (the client ignores ': ' lines) to
+                    # stop proxies from dropping the open connection.
+                    yield ": keepalive\n\n"
                     continue
                 yield _sse_frame(event)
                 if event.get("done"):

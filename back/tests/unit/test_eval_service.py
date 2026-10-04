@@ -1,12 +1,13 @@
 """Unit tests for the V3 L12 quality gate (app.eval).
 
 Covers:
-    * judge JSON parsing (prose wrapping, clamping, missing keys)
-    * composite weighting + pass/warn/block decision thresholds
-    * lexical fallback determinism
-    * EvalService end-to-end with a scripted judge: pass, block on low
-      composite, block on hallucination flag, fallback when the judge
-      is unavailable or unparseable
+    * judge JSON parsing (prose wrapping, string booleans, clamping,
+      missing keys, trailing prose)
+    * composite weighting + the initial pass/warn/block verdict policy
+    * lexical fallback determinism (quality signals, never a block)
+    * EvalService end-to-end with a scripted judge: pass, block on the
+      explicit hallucination flag, warn on low scores, fallback when the
+      judge is unavailable or unparseable
     * QueryAgent default wiring uses the real gate
 """
 
@@ -19,6 +20,7 @@ from types import SimpleNamespace
 from app.eval.judge import LLMJudge, build_judge_prompt
 from app.eval.metrics import (
     BLOCK_THRESHOLD,
+    WARN_THRESHOLD,
     composite,
     decide_result,
     lexical_scores,
@@ -80,6 +82,58 @@ def test_parse_judge_scores_from_prose():
     assert scores["hallucination"] is True
 
 
+def test_parse_judge_scores_trailing_prose_after_json():
+    # The model kept writing after the object, braces included — the parser
+    # must read exactly the first JSON object and ignore the rest.
+    text = (
+        '{"faithfulness": 0.8, "relevance": 0.7, "context_precision": 0.6, '
+        '"hallucination": false} Here is my reasoning {with more braces}.'
+    )
+    scores = parse_judge_scores(text)
+    assert scores["faithfulness"] == 0.8
+    assert scores["hallucination"] is False
+
+
+# D/E — string booleans from small local models must never leak through
+# Python truthiness (bool("false") is True, which used to block everything).
+
+def test_parse_judge_scores_hallucination_string_false_is_false():
+    scores = parse_judge_scores(
+        '{"faithfulness": 0.9, "relevance": 0.9, "context_precision": 0.85, '
+        '"hallucination": "false"}'
+    )
+    assert scores is not None
+    assert scores["hallucination"] is False
+
+
+def test_parse_judge_scores_hallucination_string_true_is_true():
+    scores = parse_judge_scores(
+        '{"faithfulness": 0.9, "relevance": 0.9, "context_precision": 0.85, '
+        '"hallucination": "true"}'
+    )
+    assert scores is not None
+    assert scores["hallucination"] is True
+
+
+def test_parse_judge_scores_hallucination_case_and_whitespace_insensitive():
+    assert parse_judge_scores(
+        '{"faithfulness": 0.9, "relevance": 0.9, "context_precision": 0.85, '
+        '"hallucination": " False "}'
+    )["hallucination"] is False
+    assert parse_judge_scores(
+        '{"faithfulness": 0.9, "relevance": 0.9, "context_precision": 0.85, '
+        '"hallucination": "TRUE"}'
+    )["hallucination"] is True
+
+
+def test_parse_judge_scores_unknown_flag_defaults_false():
+    # Garbage flag values must not manufacture a hallucination claim.
+    assert parse_judge_scores(
+        '{"faithfulness": 0.9, "relevance": 0.9, "context_precision": 0.85, '
+        '"hallucination": "banana"}'
+    )["hallucination"] is False
+
+
 def test_parse_judge_scores_clamps_out_of_range():
     text = '{"faithfulness": 1.7, "relevance": -0.4, "context_precision": 0.5}'
     scores = parse_judge_scores(text)
@@ -102,12 +156,21 @@ def test_composite_weighting():
     assert abs(composite(0.7, 0.7, 0.7) - 0.7) < 1e-9
 
 
-def test_decide_result_thresholds():
+def test_decide_result_policy():
+    # B — judge path: the explicit hallucination flag blocks at any score.
+    assert decide_result(0.95, True) == (True, "block")
+    assert decide_result(0.2, True) == (True, "block")
+    # A — judge path: hallucination false → composite only separates
+    # warn from pass; a low composite NEVER blocks in this policy.
     assert decide_result(0.9, False) == (False, "pass")
     assert decide_result(0.75, False) == (False, "warn")
-    assert decide_result(BLOCK_THRESHOLD - 0.01, False) == (True, "block")
-    # Hallucination flag blocks even a high composite.
-    assert decide_result(0.95, True) == (True, "block")
+    assert decide_result(BLOCK_THRESHOLD - 0.01, False) == (False, "warn")
+    assert decide_result(WARN_THRESHOLD, False) == (False, "pass")
+    # None flag (never produced on a parsed judge path) behaves like False.
+    assert decide_result(0.95, None) == (False, "pass")
+    # C — lexical path: quality signals only — warn/pass, NEVER block.
+    assert decide_result(0.0, None, source="lexical") == (False, "warn")
+    assert decide_result(0.95, None, source="lexical") == (False, "pass")
 
 
 def test_lexical_scores_grounded_vs_ungrounded():
@@ -123,6 +186,23 @@ def test_lexical_scores_grounded_vs_ungrounded():
     )
     assert grounded["faithfulness"] > 0.8
     assert ungrounded["faithfulness"] < 0.3
+
+
+def test_lexical_scores_never_claims_hallucination():
+    # The token-overlap proxy cannot assert intent — hallucination stays
+    # None so a block can never originate from the lexical fallback.
+    grounded = lexical_scores(
+        "HNSW builds a multi-layer proximity graph.",
+        "How does HNSW indexing work?",
+        [CONTEXT],
+    )
+    rephrased = lexical_scores(
+        "These vector-search structures answer queries in logarithmic time.",
+        "How does HNSW indexing work?",
+        [CONTEXT],
+    )
+    assert grounded["hallucination"] is None
+    assert rephrased["hallucination"] is None
 
 
 # ── judge prompt ─────────────────────────────────────────────────────────────
@@ -154,13 +234,14 @@ def test_score_pass_with_strong_judge_verdict():
     assert scores.faithfulness == 0.9
 
 
-def test_score_blocks_on_low_composite():
+def test_score_judge_low_composite_warns_not_blocks():
+    # I — weak judge scores alone must not block an answer in this policy.
     low = json.dumps({"faithfulness": 0.3, "relevance": 0.4,
                       "context_precision": 0.3, "hallucination": False})
     svc = EvalService(router=FakeJudgeRouter(text=low))
     scores = asyncio.run(svc.score(make_result("guesswork answer")))
-    assert scores.result == "block"
-    assert scores.hallucination_blocked is True
+    assert scores.result == "warn"
+    assert scores.hallucination_blocked is False
 
 
 def test_score_blocks_on_hallucination_flag():
@@ -172,13 +253,43 @@ def test_score_blocks_on_hallucination_flag():
     assert scores.hallucination_blocked is True
 
 
+def test_score_judge_string_false_flag_does_not_block():
+    # D at the service boundary: a judge emitting "false" as a JSON string
+    # must NOT turn into a block.
+    text = ('{"faithfulness": 0.9, "relevance": 0.9, '
+            '"context_precision": 0.85, "hallucination": "false"}')
+    svc = EvalService(router=FakeJudgeRouter(text=text))
+    scores = asyncio.run(svc.score(make_result(
+        "HNSW builds a multi-layer proximity graph."
+    )))
+    assert scores.hallucination_blocked is False
+    assert scores.result in ("pass", "warn")
+
+
+def test_score_judge_receives_provided_full_contexts():
+    # H — full retrieved chunk content reaches the judge. The marker sits at
+    # char ~450, far beyond the 200-char citation snippet, so this proves the
+    # judge heard the whole chunk (judge CONTEXT_CHAR_LIMIT is 600).
+    router = FakeJudgeRouter()
+    svc = EvalService(router=router)
+    full_context = ("ab cdefgh " * 50) + "FULL_CONTEXT_MARKER"
+    asyncio.run(svc.score(
+        make_result("HNSW builds a multi-layer proximity graph."),
+        contexts=[full_context],
+    ))
+    assert router.prompts
+    assert "FULL_CONTEXT_MARKER" in router.prompts[0]
+
+
 def test_score_falls_back_lexically_when_judge_fails():
     svc = EvalService(router=FakeJudgeRouter(fail=True))
     scores = asyncio.run(svc.score(make_result(
         "HNSW builds a multi-layer proximity graph."
     )))
-    # Lexical proxy over a fully grounded answer still clears the gate.
-    assert scores.result in ("pass", "warn", "block")
+    # I — a judge outage must NOT block every answer: the lexical fallback
+    # is a quality signal that can only produce warn/pass.
+    assert scores.result in ("pass", "warn")
+    assert scores.hallucination_blocked is False
     assert scores.faithfulness > 0.5
 
 
@@ -187,17 +298,18 @@ def test_score_falls_back_when_verdict_unparseable():
     scores = asyncio.run(svc.score(make_result(
         "HNSW builds a multi-layer proximity graph."
     )))
-    assert scores.result in ("pass", "warn", "block")
+    assert scores.result in ("pass", "warn")
+    assert scores.hallucination_blocked is False
 
 
-def test_score_without_router_uses_lexical_path():
+def test_score_without_router_lexical_never_blocks():
     svc = EvalService(router=None)
     scores = asyncio.run(svc.score(make_result(
         "Bananas are yellow fruit rich in potassium."
     )))
-    # Ungrounded answer must trip the hallucination guard.
-    assert scores.result == "block"
-    assert scores.hallucination_blocked is True
+    # C — ungrounded lexical fallback → warn (quality signal), never block.
+    assert scores.result == "warn"
+    assert scores.hallucination_blocked is False
 
 
 def test_query_agent_default_eval_service_is_real_gate():

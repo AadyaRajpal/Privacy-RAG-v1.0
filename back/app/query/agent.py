@@ -10,12 +10,15 @@ so the agent runs without a LangGraph runtime installed (the node topology
 is identical; swapping in ``langgraph.graph.StateGraph`` later is a
 one-line change per node) — same pattern as the ingestion pipeline.
 
-Streaming model (ADR-03):
+Streaming model (ADR-03, revised for the pre-delivery gate):
     * ``QueryAgent.run()`` accepts an ``sse_queue`` / ``abort_event`` pair.
-      Token events are pushed onto the bounded queue as they are produced,
-      so the router can flush them to the client immediately (TTFT p50
-      <= 800ms is the acceptance criterion); the full answer is
-      accumulated in state for eval + persistence.
+      Generation is BUFFERED in state — tokens are never emitted while
+      Ollama streams. Once the V3 L12 gate has scored the answer,
+      ``node_eval`` replays the buffer as SSE token frames on pass/warn; a
+      ``block`` verdict emits ZERO token frames, so the guard genuinely
+      prevents delivery instead of asking the client to redact text it
+      already received. TTFT is therefore measured at the first byte
+      actually delivered to the client (post-gate).
     * A pre-flight relevance gate blocks generation before any Ollama call
       when retrieval produced nothing usable.
     * ``drain_done_event()`` hands the router the contract-shaped terminal
@@ -266,7 +269,7 @@ class MockEvalService:
     (score(GenerationResult)) is the shared contract and stays unchanged.
     """
 
-    async def score(self, result: GenerationResult) -> EvalScores:
+    async def score(self, result: GenerationResult, contexts=None) -> EvalScores:
         return EvalScores(
             faithfulness=0.85,
             relevance=0.82,
@@ -315,6 +318,10 @@ class QueryState:
     cached: bool = False
     #: Monotonic run start — basis for the L14 TTFT histogram.
     run_started_at: float = field(default_factory=time.perf_counter)
+    #: Per-stage wall timings in ms (benchmark E2, Phase 3) — filled by the
+    #: retrieve/generate/eval nodes below. Empty for cached replays; carried
+    #: only on the terminal done event, never on token frames.
+    stage_timings: dict = field(default_factory=dict)
 
 
 async def _push_token(state: QueryState, token: str) -> None:
@@ -330,6 +337,43 @@ async def _push_token(state: QueryState, token: str) -> None:
         logger.warning("sse_queue_full — aborting generation")
         if state.abort_event is not None:
             state.abort_event.set()
+
+
+async def _replay_answer(state: QueryState) -> None:
+    """Deliver the buffered answer as SSE token frames — called by
+    :func:`node_eval` ONLY after the quality gate has passed it
+    (pass/warn verdict, or fail-open when the gate crashed and left
+    ``eval_scores`` None). A blocked answer never reaches this point.
+
+    Bounded ``await put`` lets a long answer exceed ``SSE_QUEUE_MAXSIZE``
+    without dropping tail tokens while the router drains concurrently; a
+    disconnected client (``abort_event`` set) stops the replay promptly.
+
+    Also records the TTFT histogram at the first frame actually delivered
+    (run start → first client-visible byte), which now includes judge
+    latency — the honest client experience for a pre-delivery gate.
+    """
+    if state.sse_queue is None:
+        return
+    ttft_recorded = False
+    for token in state.answer_tokens:
+        if state.abort_event is not None and state.abort_event.is_set():
+            logger.warning("sse_replay_aborted — client disconnected")
+            return
+        if not ttft_recorded:
+            # V3 L14 — TTFT spans run start (retrieval included) to the
+            # first streamed token; the p95 < 1.5s SLO alerts on it.
+            _ttft = time.perf_counter() - state.run_started_at
+            QUERY_TTFT_SECONDS.observe(_ttft)
+            # Benchmark E2 — server-measured TTFT (ms) on the terminal frame.
+            state.stage_timings["ttft_ms"] = round(_ttft * 1000, 3)
+            ttft_recorded = True
+        event = {"token": token, "done": False, "citations": [], "eval_result": None}
+        try:
+            await asyncio.wait_for(state.sse_queue.put(event), timeout=0.5)
+        except TimeoutError:
+            logger.warning("sse_replay_timeout — dropping remaining tokens")
+            return
 
 
 # ── Node 1: resolve session ──────────────────────────────────────────────────
@@ -371,17 +415,24 @@ async def node_retrieve(
 ) -> QueryState:
     """Embed -> expanded hybrid search -> RRF re-rank -> top-5 chunks.
     The pre-flight gate blocks generation when nothing usable came back."""
+    t0 = time.perf_counter()
+    retrieval_timings: dict[str, float] = {}
     try:
         state.retrieved_chunks = await retrieval_svc.retrieve(
             query=state.query,
             user_id=state.user_id,
             project=state.project,
             top_k=5,
+            timings=retrieval_timings,
         )
     except Exception as exc:
         logger.error("retrieval_failed error=%s", str(exc)[:200])
         state.error = f"Retrieval failed: {str(exc)[:200]}"
         return state
+    # Benchmark E2 — retrieval_ms covers the whole node; expand/embed/
+    # search/rank are the RetrievalService-internal breakdown.
+    state.stage_timings["retrieval_ms"] = round((time.perf_counter() - t0) * 1000, 3)
+    state.stage_timings.update(retrieval_timings)
     if not preflight_relevance_check(state.retrieved_chunks):
         state.blocked = True
     return state
@@ -390,15 +441,18 @@ async def node_retrieve(
 # ── Node 3: generate (streaming accumulator) ─────────────────────────────────
 
 async def node_generate(state: QueryState, generation_svc: GenerationService) -> QueryState:
-    """Stream tokens from Ollama, pushing each onto the SSE queue as it
-    arrives, and accumulate the full answer for eval + persistence."""
+    """Stream tokens from Ollama into a BUFFER (no SSE frames yet) and
+    accumulate the full answer for the quality gate + persistence.
+    Delivery is deferred to :func:`node_eval`, which replays the buffer
+    only after the V3 L12 verdict — a blocked answer never reaches the
+    client."""
     if state.error or state.blocked:
         state.answer_tokens = [NO_INFO_ANSWER]
         return state
 
     state.session_turn_id = str(uuid_lib.uuid4())
     tokens: list[str] = []
-    ttft_recorded = False
+    t_gen0 = time.perf_counter()
     try:
         async for token in generation_svc.generate_stream(
             query=state.query,
@@ -407,12 +461,6 @@ async def node_generate(state: QueryState, generation_svc: GenerationService) ->
             abort_event=state.abort_event,
         ):
             tokens.append(token)
-            if not ttft_recorded:
-                # V3 L14 — TTFT spans run start (retrieval included) to
-                # the first streamed token; the p95 < 1.5s SLO alerts on it.
-                QUERY_TTFT_SECONDS.observe(time.perf_counter() - state.run_started_at)
-                ttft_recorded = True
-            await _push_token(state, token)
     except Exception as exc:
         logger.error(
             "generation_failed error=%s", f"{type(exc).__name__}: {str(exc)[:200]}"
@@ -425,6 +473,10 @@ async def node_generate(state: QueryState, generation_svc: GenerationService) ->
     state.citations = generation_svc.extract_citations(
         answer_text, state.retrieved_chunks
     )
+    # Benchmark E2 — generation wall time (stream start → stream end).
+    state.stage_timings["generation_ms"] = round(
+        (time.perf_counter() - t_gen0) * 1000, 3
+    )
     return state
 
 
@@ -433,7 +485,12 @@ async def node_generate(state: QueryState, generation_svc: GenerationService) ->
 async def node_eval(state: QueryState, eval_service) -> QueryState:
     """Score the completed answer through the V3 L12 quality gate; a
     scoring failure degrades to eval_scores=None (done event carries
-    eval_result=null) rather than failing the whole query."""
+    eval_result=null) rather than failing the whole query.
+
+    The verdict gates DELIVERY: the buffered answer is replayed as SSE
+    token frames only when the verdict is not ``block`` (pass/warn, or
+    fail-open when scoring crashed) — a blocked answer produces zero
+    token frames on the wire."""
     if state.error or state.blocked:
         return state
     result = GenerationResult(
@@ -443,10 +500,30 @@ async def node_eval(state: QueryState, eval_service) -> QueryState:
         session_turn_id=state.session_turn_id or "",
         user_id=state.user_id,
     )
+    # Ground the judge in the FULL retrieved chunk content (not the
+    # 200-char citation snippets) so faithful answers are not penalised.
+    contexts = [
+        getattr(c, "content", "") or ""
+        for c in state.retrieved_chunks
+        if getattr(c, "content", "")
+    ]
+    t_eval0 = time.perf_counter()
     try:
-        state.eval_scores = await eval_service.score(result)
+        state.eval_scores = await eval_service.score(result, contexts=contexts)
     except Exception as exc:
         logger.warning("eval_failed error=%s", str(exc)[:200])
+        return state
+    # Benchmark E2 — eval wall time; a failed score stays absent from
+    # stage_timings (never fabricated).
+    state.stage_timings["eval_ms"] = round((time.perf_counter() - t_eval0) * 1000, 3)
+
+    verdict_blocked = (
+        state.eval_scores is not None and state.eval_scores.result == "block"
+    )
+    if not verdict_blocked:
+        # pass/warn → deliver the buffered answer; eval_scores None is the
+        # fail-open path (terminal frame carries eval_result=null).
+        await _replay_answer(state)
     return state
 
 
@@ -598,6 +675,7 @@ class QueryAgent:
                 "citations": [],
                 "eval_result": None,
                 "session_turn_id": None,
+                "stage_timings": dict(state.stage_timings),
             }
 
         eval_result = None
@@ -611,4 +689,5 @@ class QueryAgent:
             "citations": [] if blocked else [_dump(c) for c in state.citations],
             "eval_result": eval_result,
             "session_turn_id": state.session_turn_id,
+            "stage_timings": dict(state.stage_timings),
         }

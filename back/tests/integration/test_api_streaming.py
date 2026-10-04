@@ -142,6 +142,35 @@ async def test_blocked_query_streams_zero_tokens(client, store):
     assert done["eval_result"] is None
 
 
+async def test_judge_block_emits_zero_token_frames(client, store, monkeypatch):
+    """F — a BLOCK verdict from the L12 gate must prevent delivery: even
+    though generation ran, the SSE stream carries ZERO token frames and the
+    terminal frame reports eval_result=block with no citations."""
+    from app.eval.judge import LLMJudge
+
+    async def flagging_judge(self, query, answer, contexts):
+        return (
+            '{"faithfulness": 0.9, "relevance": 0.9, '
+            '"context_precision": 0.9, "hallucination": true}'
+        )
+
+    monkeypatch.setattr(LLMJudge, "judge", flagging_judge)
+    events = await collect_sse_events(
+        client,
+        # unique query — an earlier test caches the identical "HNSW indexing?"
+        # question under the same dev user (pass-only hot-question cache).
+        {"query": "What is HNSW indexing? (judge block)", "project": "corpus"},
+        ALICE_HEADERS,
+    )
+    token_events = [e for e in events if e.get("token")]
+    done = events[-1]
+    assert token_events == []
+    assert done["done"] is True
+    assert done["token"] is None
+    assert done["eval_result"] == "block"
+    assert done["citations"] == []
+
+
 async def test_search_outage_yields_terminal_error_frame(client, store):
     """An embedding failure surfaces as a structured terminal error — the
     stream still terminates cleanly with done=True."""

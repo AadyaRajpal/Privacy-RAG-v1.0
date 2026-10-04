@@ -9,9 +9,14 @@ Scoring flow per answer:
        precision + an explicit hallucination flag (one call);
     2. unparseable verdict or unavailable judge -> deterministic lexical
        fallback — answers are never shipped unscored;
-    3. weighted composite below BLOCK_THRESHOLD (or the hallucination
-       flag) trips the guard: ``hallucination_blocked=True``,
-       ``result="block"``.
+    3. verdict policy: an explicit ``hallucination: true`` judge flag
+       trips the guard (``hallucination_blocked=True``, ``result="block"``).
+       The composite score only separates warn from pass; the lexical
+       fallback can never block.
+
+``contexts`` may be passed explicitly with the FULL retrieved chunk text
+so the judge hears the same evidence the generator saw (the 200-char
+citation snippets alone systematically under-score faithful answers).
 
 Privacy: the judge goes through the L6 router's local-first chain; this
 service itself makes no network calls and logs no content.
@@ -59,16 +64,24 @@ class EvalService:
     def __init__(self, judge: LLMJudge | None = None, router=None) -> None:
         self.judge = judge if judge is not None else LLMJudge(router=router)
 
-    async def score(self, result) -> EvalScores:
-        contexts = _context_texts(result)
+    async def score(
+        self, result, contexts: list[str] | None = None
+    ) -> EvalScores:
+        if contexts is None:
+            contexts = _context_texts(result)
         answer = result.answer_text or ""
 
+        # The judge is the primary hallucination detector; the lexical path
+        # is a quality-signal fallback that must never claim hallucination.
+        source = "lexical"
         scores = None
         try:
             raw = await self.judge.judge(result.query, answer, contexts)
             scores = parse_judge_scores(raw)
             if scores is None:
                 logger.warning("eval_judge_unparseable — lexical fallback")
+            else:
+                source = "judge"
         except Exception as exc:  # noqa: BLE001 — the gate must always score
             logger.warning(
                 "eval_judge_unavailable error=%s — lexical fallback",
@@ -80,7 +93,7 @@ class EvalService:
         comp = composite(
             scores["faithfulness"], scores["relevance"], scores["context_precision"]
         )
-        blocked, verdict = decide_result(comp, scores["hallucination"])
+        blocked, verdict = decide_result(comp, scores["hallucination"], source)
 
         # V3 L14 — score distributions + block rate feed the dashboard and
         # the hallucination-rate alert rule.
