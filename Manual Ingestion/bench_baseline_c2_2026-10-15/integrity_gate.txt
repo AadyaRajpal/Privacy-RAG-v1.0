@@ -1,0 +1,28 @@
+# DB integrity gate — bench_baseline_c2_2026-10-15
+# File: planetary/Ralph Pudritz et al (eds.) - Planetary Systems and Origins Life.pdf
+# Doc:  4f8ea78e-4a54-43be-ac0b-7a37c9add20c
+
+## _doc_detail (python, via phase4_ingest helpers)
+file_path=/app/data/corpus/planetary/Ralph Pudritz et al (eds.) - Planetary Systems and Origins Life.pdf  -> MATCH (expected container path)
+user_id=d26955fd-7ae0-5c15-b457-fa83a9bc7af2  -> MATCH (research user)
+project=research  -> MATCH
+content_hash=2534bb7f99aa6dabd9e2f98c2ec24c17693de0c50cfde085a80eb44aece46932  -> MATCH (source bytes re-hashed pre-run; ledger sha identical)
+db_chunk_count=765  -> MATCH (API chunk_count=765)
+embeddings_nonnull=765  -> MATCH (db_chunk_count - embeddings_nonnull = 0)
+zero_vectors=0  -> PASS (strict embedding write guard held)
+
+## independent psql (docker exec rag-db psql -U rag -d rag_db)
+orphan chunks (chunks with no parent document)          = 0      PASS
+DISTINCT vector_dims(embedding) for this document       = 768    PASS (all embeddings full 768-dim)
+documents table count                                   = 168    (was 167 pre-run; +1 exactly, no collateral writes)
+
+## backend log window scan (3000 lines captured to backend_log_window.txt)
+embed_failed | zero-vector | CharacterNotInRepertoire | ForeignKeyViolation | ERROR | Traceback  -> 0 hits  PASS
+embed POSTs in this run's window                        = 765    (= chunk count, one POST per chunk)
+
+## ledger post-state (phase4/ledger.json)
+status=verified  reason="db+api verified"  hash_match=true
+db_chunk_count=765  embeddings_nonnull=765  zero_vectors=0
+history: {"action":"ingest","ok":true,"detail":"765 chunks, doc 4f8ea78e-..., 0 zero-vectors","duration_s":829.8}
+
+VERDICT: ALL GATES PASS

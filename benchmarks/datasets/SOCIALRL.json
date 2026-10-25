@@ -1,0 +1,86 @@
+SOCIALRL.pdf
+{
+  "paper": "SOCIALRL.pdf",
+  "questions": [
+    {
+      "question_id": "ai_041",
+      "difficulty": "easy",
+      "question": "What base model is used across all SocialRL experiments?",
+      "expected_topic": "base model selection",
+      "answer": "Qwen3-4B-Instruct-2507 is used as the base policy for all experiments.",
+      "evidence_section": "Section 5, 'Our study proceeds in two stages...' paragraph"
+    },
+    {
+      "question_id": "ai_042",
+      "difficulty": "easy",
+      "question": "What six interaction domains does SocialRL train and evaluate on?",
+      "expected_topic": "environment suite",
+      "answer": "Deal-or-No-Deal (DnD), CaSiNo, Craigslist Bargains, Job Interview, Calendar, and Marketplace.",
+      "evidence_section": "Section 4, 'Social Reasoning Environments and Reward Design'"
+    },
+    {
+      "question_id": "ai_043",
+      "difficulty": "easy",
+      "question": "What average utility does the unified 4B model achieve across all six environments using the transfer-aware cascade RL approach?",
+      "expected_topic": "unified model performance",
+      "answer": "The transfer-aware cascade RL unified 4B policy achieves an Avg-6 of 0.627 ± 0.004.",
+      "evidence_section": "Section 5.3.1, Table 5"
+    },
+    {
+      "question_id": "ai_044",
+      "difficulty": "easy",
+      "question": "What are the three primitives the environment uses to drive interaction with agents?",
+      "expected_topic": "environment interface primitives",
+      "answer": "ask() for sequential decisions, ask_all() for simultaneous decisions, and broadcast() for events requiring no response.",
+      "evidence_section": "Section 3.1, 'Event-based interaction and action semantics'"
+    },
+    {
+      "question_id": "ai_045",
+      "difficulty": "medium",
+      "question": "What two theory-of-mind capabilities does the INFER → ACT → ANTICIPATE scaffold supervise, and which one is more predictive of negotiation outcomes?",
+      "expected_topic": "theory-of-mind supervision",
+      "answer": "The scaffold supervises preference inference (INFER), which measures whether the agent can recover the counterpart's latent preferences, and next-action prediction (ANTICIPATE), which measures whether the agent can predict the counterpart's response. Next-action prediction is found to be more predictive of negotiation outcomes, while preference-inference accuracy shows little corresponding relationship.",
+      "evidence_section": "Section 5.4, 'Theory-of-mind capabilities' and 'Which theory-of-mind capability matters for negotiation?'"
+    },
+    {
+      "question_id": "ai_046",
+      "difficulty": "medium",
+      "question": "How does the reward normalization differ between the multi-issue negotiation environments (DnD, CaSiNo, Job Interview) and the single-issue price negotiation environments (Craigslist, Marketplace)?",
+      "expected_topic": "reward design",
+      "answer": "DnD, CaSiNo, and Job Interview use a difficulty-aware transformation that normalizes outcomes relative to a scenario- and role-specific reference agreement (e.g., an envy-free Pareto maximum or egalitarian objective) using a sigmoid-based transformation centered at that reference point. Craigslist and Marketplace instead normalize by the price-negotiation corridor between pmin and pmax, giving a linear surplus-sharing reward where buyer and seller rewards sum to 1 within the corridor.",
+      "evidence_section": "Section 4.2, 'Outcome Evaluation and Reward Design'"
+    },
+    {
+      "question_id": "ai_047",
+      "difficulty": "medium",
+      "question": "What are the two consolidation strategies used in Stage 2 to unify the domain specialists into a single policy, and what is the main tradeoff between them?",
+      "expected_topic": "specialist consolidation methods",
+      "answer": "The two strategies are transfer-aware cascade RL, which continues reinforcement learning sequentially across environments in an order guided by the measured transfer matrix, and multi-teacher on-policy distillation (MOPD), which distills the Stage-1 specialists directly as teachers into a shared student. Cascade RL pursues stronger final performance by exploiting positive transfer through continued reward optimization but requires a full RL stage per environment, while MOPD is much more efficient, recovering most of the specialists' advantage in fewer than 100 additional optimization steps but does not fully match cascade RL's final performance.",
+      "evidence_section": "Section 5.3, 'Stage 2: Consolidating Specialists into a Unified Model'"
+    },
+    {
+      "question_id": "ai_048",
+      "difficulty": "medium",
+      "question": "According to the cross-environment transfer matrix, which donor environment has the most negative average out-transfer, and which domains does it harm most?",
+      "expected_topic": "cross-domain transfer analysis",
+      "answer": "Calendar is the clearest negative donor, with an out-transfer of −0.060. It causes large drops on Craigslist (0.318→0.167) and Job Interview (0.479→0.311).",
+      "evidence_section": "Section 5.2, 'Cross-Environment Transfer' and Table 3"
+    },
+    {
+      "question_id": "ai_049",
+      "difficulty": "difficult",
+      "question": "Explain why the paper places Craigslist and Marketplace consecutively (with Craigslist first) and places Calendar at the beginning of the transfer-aware cascade curriculum, using the transfer matrix evidence.",
+      "expected_topic": "curriculum design rationale",
+      "answer": "Craigslist and Marketplace form the strongest transfer pair in the suite: training on Craigslist improves Marketplace by +0.317, while training on Marketplace improves Craigslist by +0.184, so they are placed consecutively with Craigslist first to exploit the stronger transfer direction. Calendar is scheduled at the very beginning because it is a destructive donor for bargaining domains — it reduces Craigslist by 0.151 and Job Interview by 0.168 and is the only domain with negative average out-transfer — so it is trained before these bargaining capabilities are acquired to avoid overwriting them.",
+      "evidence_section": "Section 5.3.1, 'Transfer-aware ordering'"
+    },
+    {
+      "question_id": "ai_050",
+      "difficulty": "difficult",
+      "question": "How do the qualitative trajectory-level findings in Section 6 (e.g., Craigslist concession curves and Marketplace opening offers) support the paper's broader claim that post-training induces 'utility-sensitive concession' rather than simply increasing agreement rates?",
+      "expected_topic": "behavioral analysis of trained policies",
+      "answer": "The paper shows that untrained models often reach agreements quickly by conceding too readily (e.g., in Craigslist, the untrained buyer opens near its own target with only 3% of openings below target and rapidly concedes to the seller; in Marketplace, the untrained buyer opens at 0.956 of its reservation price, leaving little bargaining room, and 62% of opening messages leak the reservation price). After training, policies anchor further from their limits and concede more slowly while protecting private information (Craigslist SFT+PPO opens at -1.48 normalized offset with 78% of openings below target; Marketplace PPO reduces the mean opening to 0.361 of reservation price and eliminates reservation-price leakage). This shows training does not merely increase deal completion but makes agreement conditional on preserving principal utility, illustrated similarly across domains (e.g., Calendar schedules fewer meetings, 74% vs 92%, but the fraction reaching maximum-preference slots rises from 16% to 38%), supporting the paper's cross-domain conclusion of utility-sensitive concession.",
+      "evidence_section": "Section 6.1, 'Strategic Behavior: More Selective Concession' (Craigslist, Marketplace, Calendar subsections) and Table 9"
+    }
+  ]
+}

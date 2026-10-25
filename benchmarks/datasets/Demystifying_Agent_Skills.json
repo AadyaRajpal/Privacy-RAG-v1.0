@@ -1,0 +1,86 @@
+Demystifying_Agent_Skills
+{
+  "paper": "Demystifying_Agent_Skills.pdf",
+  "questions": [
+    {
+      "question_id": "ai_011",
+      "difficulty": "easy",
+      "question": "How many trial records did the authors normalize for their controlled experiments, and how many valid unique open-coded labels did they retain?",
+      "expected_topic": "dataset scale for taxonomy construction",
+      "answer": "They normalized 8,135 trial records and retained 238 valid unique labels from 240 open-coded records.",
+      "evidence_section": "Abstract / Section 4"
+    },
+    {
+      "question_id": "ai_012",
+      "difficulty": "easy",
+      "question": "Which two agent-model pairings are used for the RQ1-RQ2 skill-vs-procedural-memory experiments?",
+      "expected_topic": "experimental setup",
+      "answer": "Codex + GPT-5.3-Codex and Gemini CLI + Gemini-3.1-Pro-Preview.",
+      "evidence_section": "Section 3.2 Experimental Setup"
+    },
+    {
+      "question_id": "ai_013",
+      "difficulty": "easy",
+      "question": "What embedding model is used for skill retrieval in RQ4?",
+      "expected_topic": "retrieval methodology",
+      "answer": "Qwen3-Embedding-0.6B.",
+      "evidence_section": "Section 3.2 Experimental Setup"
+    },
+    {
+      "question_id": "ai_014",
+      "difficulty": "easy",
+      "question": "What percentage of skill mechanisms are attributed to procedural anchoring versus explicit knowledge injection?",
+      "expected_topic": "skill mechanism findings",
+      "answer": "Procedural anchoring accounts for 65.7% of skill cases, versus 4.5% for explicit knowledge injection.",
+      "evidence_section": "Abstract / Section 5.1"
+    },
+    {
+      "question_id": "ai_015",
+      "difficulty": "medium",
+      "question": "What are the three experimental conditions (arms) compared in the skill-vs-procedural-memory study, and what does each receive?",
+      "expected_topic": "controlled study design",
+      "answer": "Raw, which receives no prior experience; Workflow Memory, which receives cleaned procedural traces from prior executions; and Skill, which receives a standardized SKILL.md distilled from the same workflows.",
+      "evidence_section": "Section 3.3 Experimental Design"
+    },
+    {
+      "question_id": "ai_016",
+      "difficulty": "medium",
+      "question": "How did the authors validate the reliability of their LLM-assisted taxonomy construction, and what agreement did they find?",
+      "expected_topic": "taxonomy validation methodology",
+      "answer": "A human annotator inspected three supporting trajectories per each of the 238 valid raw labels (714 trajectory-label checks total) to confirm grounding, and independently mapped all 238 raw labels to the 12 canonical modes; this achieved 95.8% exact agreement with the LLM aggregation and a Cohen's kappa of 0.952.",
+      "evidence_section": "Section 4 Skill-Use Mechanisms: A Contrastive Taxonomy"
+    },
+    {
+      "question_id": "ai_017",
+      "difficulty": "medium",
+      "question": "According to the retrieval experiments, how does increasing the skill-pool size from 5 to 100 affect actual-use precision and downstream task success?",
+      "expected_topic": "retrieval scaling findings",
+      "answer": "As pools grow from 5 to 100, actual-use precision falls sharply (from 29.6% to 3.3% on average across pairings), yet downstream success remains comparatively stable (changing only from about 36.4% to 39.3%), showing that exact ground-truth skill invocation is neither sufficient nor necessary for task success.",
+      "evidence_section": "Section 5.5 Retrieval exposes the gap between skill availability and skill use"
+    },
+    {
+      "question_id": "ai_018",
+      "difficulty": "medium",
+      "question": "What new type of failure does the Skill condition introduce that is rare in Raw and Workflow Memory conditions, according to the taxonomy analysis?",
+      "expected_topic": "skill invocation failures",
+      "answer": "The mode 'skill_guidance_misapplied_or_ignored' appears in 10.0% of skill-arm cases, compared with only 0.8% in raw execution and 0.4% in workflow memory, showing that skills introduce a new invocation/applicability failure surface where guidance is applied mechanically or assumptions no longer hold.",
+      "evidence_section": "Section 5.3 Skills introduce invocation and applicability failures"
+    },
+    {
+      "question_id": "ai_019",
+      "difficulty": "hard",
+      "question": "Based on the composition analysis in RQ4, what specifically drives the difficulty of offline skill identification as pools scale, and how does this differ between the embedding retrieval arm and explicit agent selection arm?",
+      "expected_topic": "distractor confusability analysis",
+      "answer": "Semantic confusability (similar distractors), rather than pool size alone, is the dominant stressor for offline identification. In the embedding arm (Arm 1), top-1 precision on similar pools falls from 70.5% at k=5 to 53.4% at k=100, compared to only 97.7% to 84.1% for random pools and 96.6% to 93.2% for dissimilar pools. The same asymmetry appears in explicit selection (Arm 2): at k=5, precision on similar pools is 54.3% (Gemini) and 51.9% (Codex); at k=100 it changes to 55.4% and 31.9% respectively, showing Codex's explicit selection degrades substantially more under confusable distractors at scale than Gemini's.",
+      "evidence_section": "Section 5.5 / Table 4"
+    },
+    {
+      "question_id": "ai_020",
+      "difficulty": "hard",
+      "question": "How do the findings on workflow memory's failure pattern (timeout/budget exhaustion) versus skill's failure pattern (misapplication) support the paper's overall 'lifecycle view' of skill use?",
+      "expected_topic": "lifecycle view synthesis",
+      "answer": "Workflow memory fails primarily through process overload: timeout_budget_exhaustion appears in 10.6% of workflow-memory cases versus 1.7% in raw and 4.4% with skills, because direct traces burden the agent with verbose exploration, failed attempts, and low-level debugging paths. Skills instead fail through misapplication (10.0% of skill-arm cases) because the compressed abstraction is applied mechanically or does not adapt to the current context. This shows that neither representation eliminates failure risk—raw experience must be distilled to the right abstraction level (avoiding workflow memory's noise) while the resulting skill must still be correctly retrieved, interpreted, and adapted (avoiding misapplication), supporting the paper's claim that skill-based self-improvement is a lifecycle problem of generation, retrieval, and reliable application rather than a single memory-injection mechanism.",
+      "evidence_section": "Section 5.3 / Section 6 Conclusion"
+    }
+  ]
+}

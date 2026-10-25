@@ -1,0 +1,85 @@
+{
+  "paper": "A Unified Approach to Interpreting Model.pdf",
+  "questions": [
+    {
+      "question_id": "bio_011",
+      "difficulty": "easy",
+      "question": "What does the acronym SHAP stand for in the paper?",
+      "expected_topic": "SHAP definition",
+      "answer": "SHapley Additive exPlanations.",
+      "evidence_section": "Abstract"
+    },
+    {
+      "question_id": "bio_012",
+      "difficulty": "easy",
+      "question": "How many existing explanation methods does the paper's unified framework (additive feature attribution methods) unify?",
+      "expected_topic": "model interpretation unification",
+      "answer": "Six existing methods.",
+      "evidence_section": "Abstract; Introduction"
+    },
+    {
+      "question_id": "bio_013",
+      "difficulty": "easy",
+      "question": "What are the three desirable properties that uniquely determine the SHAP values within the class of additive feature attribution methods?",
+      "expected_topic": "SHAP properties",
+      "answer": "Local accuracy, missingness, and consistency.",
+      "evidence_section": "Section 3, Simple Properties Uniquely Determine Additive Feature Attributions"
+    },
+    {
+      "question_id": "bio_014",
+      "difficulty": "easy",
+      "question": "Which two model-agnostic approximation methods for SHAP values does the paper describe?",
+      "expected_topic": "SHAP approximation methods",
+      "answer": "Shapley sampling values (an already known method) and Kernel SHAP (a novel method).",
+      "evidence_section": "Section 4, SHAP Values / Section 4.1 Model-Agnostic Approximations"
+    },
+    {
+      "question_id": "bio_015",
+      "difficulty": "medium",
+      "question": "How does Definition 1 mathematically characterize an additive feature attribution method?",
+      "expected_topic": "additive feature attribution methods",
+      "answer": "As an explanation model g that is a linear function of binary variables: g(z') = phi_0 + sum(i=1 to M) phi_i * z_i', where z' is in {0,1}^M, M is the number of simplified input features, and phi_i is a real number.",
+      "evidence_section": "Section 2, Definition 1"
+    },
+    {
+      "question_id": "bio_016",
+      "difficulty": "medium",
+      "question": "What is Kernel SHAP, and what theoretical result underlies its derivation?",
+      "expected_topic": "Kernel SHAP methodology",
+      "answer": "Kernel SHAP is Linear LIME combined with Shapley values; Theorem 2 (the Shapley kernel) specifies the particular loss function L, weighting kernel pi_x', and regularization term Omega(g)=0 that, when used in LIME's regression formulation, make the solution consistent with local accuracy, missingness, and consistency, thereby recovering Shapley values via weighted linear regression.",
+      "evidence_section": "Section 4.1, Kernel SHAP (Linear LIME + Shapley values); Theorem 2"
+    },
+    {
+      "question_id": "bio_017",
+      "difficulty": "medium",
+      "question": "What is Deep SHAP and what connection does it exploit between DeepLIFT and Shapley values?",
+      "expected_topic": "Deep SHAP methodology",
+      "answer": "Deep SHAP is a compositional approximation method that combines SHAP values computed for smaller network components into SHAP values for the whole network by recursively passing DeepLIFT's multipliers (now defined in terms of SHAP values) backward through the network, using a chain rule; it exploits the finding that DeepLIFT approximates SHAP values when the reference value represents E[x] and the input features are assumed independent and the model locally linear.",
+      "evidence_section": "Section 4.2, Deep SHAP (DeepLIFT + Shapley values)"
+    },
+    {
+      "question_id": "bio_018",
+      "difficulty": "medium",
+      "question": "What did the user study comparing LIME, DeepLIFT, and SHAP with human explanations examine, and what was the general finding?",
+      "expected_topic": "human intuition consistency evaluation",
+      "answer": "The study used a sickness score scenario (higher when only one of two symptoms was present) and a max allocation scenario (three men earning money based on maximum score), asking Mechanical Turk participants to assign credit among inputs; the study found much stronger agreement between human explanations and SHAP than with LIME or DeepLIFT, with SHAP's improved performance being especially notable for the max function.",
+      "evidence_section": "Section 5.2, Consistency with Human Intuition"
+    },
+    {
+      "question_id": "bio_019",
+      "difficulty": "hard",
+      "question": "According to Theorem 1, why do LIME and DeepLIFT, despite fitting the additive feature attribution definition, generally fail to produce SHAP values, and what is the consequence of this failure?",
+      "expected_topic": "consistency and local accuracy violations",
+      "answer": "Theorem 1 shows there is only one possible explanation model satisfying local accuracy, missingness, and consistency simultaneously (the Shapley values). LIME's loss function, weighting kernel, and regularization term are chosen heuristically rather than to satisfy these properties, so its solution does not recover Shapley values, meaning it violates local accuracy and/or consistency; this leads to unintuitive behavior, as shown in the paper's examples and user studies.",
+      "evidence_section": "Section 3, Theorem 1; Section 4.1, Kernel SHAP discussion"
+    },
+    {
+      "question_id": "bio_020",
+      "difficulty": "hard",
+      "question": "How does the paper's MNIST experiment (Figure 5) demonstrate the practical benefit of using SHAP-consistent estimates over the original DeepLIFT method?",
+      "expected_topic": "empirical validation of SHAP",
+      "answer": "The paper compared masking 20% of pixels selected by feature attributions from Original DeepLIFT, New DeepLIFT, SHAP (via Kernel SHAP), and LIME to flip a convolutional network's prediction from digit 8 to 3, measuring the resulting change in log-odds over 20 random images. SHAP produced the largest change in log-odds compared to Original DeepLIFT, New DeepLIFT, and LIME, showing that estimates closer to true SHAP values identify more influential pixels for the class change, supporting the claim that better SHAP approximations yield improved and more consistent feature attributions.",
+      "evidence_section": "Section 5.3, Explaining Class Differences; Figure 5"
+    }
+  ]
+}

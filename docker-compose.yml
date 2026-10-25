@@ -108,6 +108,7 @@ services:
     volumes:
       - ./data/corpus:/app/data/corpus
       - ./back/app:/app/app
+      - ./benchmarks:/app/benchmarks
       - ./llm_router_policy.yaml:/app/llm_router_policy.yaml:ro
     depends_on:
       db:

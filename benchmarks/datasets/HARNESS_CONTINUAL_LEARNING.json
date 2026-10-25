@@ -1,0 +1,86 @@
+HARNESS_CONTINUAL_LEARNING
+{
+  "paper": "HARNESS_CONTINUAL_LEARNING.pdf",
+  "questions": [
+    {
+      "question_id": "ai_021",
+      "difficulty": "easy",
+      "question": "What term do the authors use to describe the loss of earlier behavior when a harness update disrupts previously reliable behavior?",
+      "expected_topic": "core terminology",
+      "answer": "Harness-level forgetting.",
+      "evidence_section": "Abstract / Section 1 Introduction"
+    },
+    {
+      "question_id": "ai_022",
+      "difficulty": "easy",
+      "question": "What are the four execution-facing components that instantiate the HCL harness state?",
+      "expected_topic": "HCL architecture components",
+      "answer": "The Task Interface, Experience Memory, Capability Map, and Adaptive Router.",
+      "evidence_section": "Abstract / Section 3.2 Harness State for Continual Learning"
+    },
+    {
+      "question_id": "ai_023",
+      "difficulty": "easy",
+      "question": "Which foundation model is used as the frozen backbone in the ALFWorld experiments?",
+      "expected_topic": "experimental setup",
+      "answer": "Qwen3.5-9B.",
+      "evidence_section": "Section 4 Experiments"
+    },
+    {
+      "question_id": "ai_024",
+      "difficulty": "easy",
+      "question": "What two modules make up 'guarded harness evolution'?",
+      "expected_topic": "guarded harness evolution",
+      "answer": "A Continual Optimizer that proposes candidate harnesses from post-execution feedback, and a Continual Evaluator that determines whether those candidates can be committed.",
+      "evidence_section": "Abstract / Section 3.3 Guarded Harness Evolution"
+    },
+    {
+      "question_id": "ai_025",
+      "difficulty": "medium",
+      "question": "What are the two complementary forms into which Experience Memory is organized, and what does each preserve?",
+      "expected_topic": "Experience Memory design",
+      "answer": "Raw Memory (Mraw_n) and Abstract Memory (Mabs_n). Raw Memory preserves concrete interactions—the raw task input, resulting response or action trajectory, and subsequent feedback—retaining a fixed number of interactions per task. Abstract Memory is produced by using an LLM to summarize Raw Memory contents into reusable, scoped guidance such as output conventions, reliable reasoning patterns, and common errors to avoid.",
+      "evidence_section": "Section 3.2.2 Experience Memory"
+    },
+    {
+      "question_id": "ai_026",
+      "difficulty": "medium",
+      "question": "What three criteria must a candidate harness satisfy before the Continual Evaluator commits it as the deployed harness?",
+      "expected_topic": "commitment gate criteria",
+      "answer": "Current improvement (the candidate must improve performance on current validation cases by at least a predefined minimum δn), historical retention (the historical loss on anchor cases must not exceed a predefined tolerance Bn), and validity (the candidate must pass all applicable validity checks, e.g., artifact syntax, output-schema compliance, legal tool use).",
+      "evidence_section": "Section 3.3.2 Continual Evaluator: Historical Evaluation and Commitment"
+    },
+    {
+      "question_id": "ai_027",
+      "difficulty": "medium",
+      "question": "How do Stability-HCL and Plasticity-HCL differ, and what result did each achieve on the ALFWorld final average performance metric?",
+      "expected_topic": "stability-plasticity configurations",
+      "answer": "They differ only in the historical-loss tolerance Bn: Stability-HCL sets Bn = 0, rejecting any candidate that causes a currently solved anchor to fail, while Plasticity-HCL sets Bn = ∞, so historical anchor losses never block a candidate. On ALFWorld, Plasticity-HCL achieved the highest final average of 62.98% (with 10.94 average forgetting), while Stability-HCL reached a comparable 61.74% with much lower forgetting (2.64).",
+      "evidence_section": "Section 4.1 Evaluation Protocol / Section 4.2.1 ALFWorld"
+    },
+    {
+      "question_id": "ai_028",
+      "difficulty": "medium",
+      "question": "According to the component ablation study on the multimodal stream, which harness component's removal causes the largest increase in forgetting, and what does this suggest?",
+      "expected_topic": "ablation study findings",
+      "answer": "Disabling Experience Memory updates causes the largest increase in forgetting (0.83, versus 0.45 for Full HCL), while also producing one of the largest decreases in final performance. This indicates that evolving memory supports both the acquisition and retention of behavior.",
+      "evidence_section": "Section 4.5 Ablation Study / Table 6"
+    },
+    {
+      "question_id": "ai_029",
+      "difficulty": "hard",
+      "question": "In the stability–plasticity trade-off sweep over textual reasoning (Table 5), why does the highest final average performance occur at an intermediate tolerance (b=1) rather than at the fully permissive setting (b=∞), and what explanation do the authors offer?",
+      "expected_topic": "stability-plasticity trade-off analysis",
+      "answer": "At b=1, final average performance reaches 63.46%, higher than 60.13% at b=∞, even though average forgetting is lower at b=1 (1.22) than at b=∞ (3.45). The authors suggest that each committed update changes the subsequent evolution trajectory: without historical constraints, locally beneficial updates may overwrite reusable harness contents, weakening both retention and the experience or capabilities available for later tasks. A moderate tolerance therefore provides adaptation flexibility without allowing excessive historical loss, so more permissive updates do not necessarily produce a stronger final harness.",
+      "evidence_section": "Section 4.4 Stability–Plasticity Trade-off"
+    },
+    {
+      "question_id": "ai_030",
+      "difficulty": "hard",
+      "question": "How does HCL's guarded harness evolution process conceptually map onto the established families of model-centric continual learning approaches (replay-based, representation-based, architecture-based, optimization/regularization-based), according to Section 3.4?",
+      "expected_topic": "connections to model-centric continual learning",
+      "answer": "Replay-based methods retain earlier examples to preserve knowledge; Experience Memory follows this principle by storing concrete interactions for reuse. Representation-based methods learn abstractions for transfer; the Capability Map similarly transforms accumulated experience into reusable skills combined with external capabilities. Architecture-based methods organize reusable modules to reduce interference; HCL represents routines as invocable capabilities and uses the Adaptive Router to select and compose them per interaction. Optimization- and regularization-based methods control parameter updates using information from earlier tasks; HCL applies the same principle to harness updates through the Continual Optimizer (proposes changes from current feedback) and Continual Evaluator (tests candidates on current validation cases and historical anchors), so only candidates satisfying both current improvement and historical retention are committed. These relationships are conceptual rather than one-to-one implementations, and HCL coordinates these functions within a single evolving harness under a unified acquisition–retention objective rather than treating them as separate solution families for model parameters.",
+      "evidence_section": "Section 3.4 Connections to Model-Centric Continual Learning"
+    }
+  ]
+}

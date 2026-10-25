@@ -1,0 +1,86 @@
+TERRESTRIAL PLANET FORMATION AT HOME AND ABROAD
+{
+  "paper": "TERRESTRIAL PLANET FORMATION AT HOME AND ABROAD.pdf",
+  "questions": [
+    {
+      "question_id": "astro_041",
+      "difficulty": "easy",
+      "question": "What is the value of the angular momentum deficit (AMD) of the Solar System's terrestrial planets, as reported in the paper?",
+      "expected_topic": "angular momentum deficit metric",
+      "answer": "0.0018.",
+      "evidence_section": "Section 2.1, The masses and orbits of the terrestrial planets; also Table 1"
+    },
+    {
+      "question_id": "astro_042",
+      "difficulty": "easy",
+      "question": "What are the two growth modes described in the paper for the accretion of planetesimals, and how are they distinguished?",
+      "expected_topic": "growth modes of planetesimal accretion",
+      "answer": "The two growth modes are 'orderly' and 'runaway'. In orderly growth, all planetesimals grow at the same rate so mass ratios tend to unity; in runaway growth, larger planetesimals grow faster than smaller ones and mass ratios increase monotonically.",
+      "evidence_section": "Section 3.1, Runaway and Oligarchic Growth, Growth Modes"
+    },
+    {
+      "question_id": "astro_043",
+      "difficulty": "easy",
+      "question": "According to the paper, what is the total mass of the asteroid belt, and how does this compare to a lunar mass?",
+      "expected_topic": "asteroid belt mass constraint",
+      "answer": "The asteroid belt's total mass is just 5×10⁻⁴ M⊕, about four percent of a lunar mass.",
+      "evidence_section": "Section 2.1, The large-scale structure of the asteroid belt"
+    },
+    {
+      "question_id": "astro_044",
+      "difficulty": "easy",
+      "question": "What does the paper identify as the 'late veneer' phase of accretion?",
+      "expected_topic": "late veneer accretion phase",
+      "answer": "The late veneer is the phase of accretion after core closure, constrained by the highly-siderophile element (HSE) contents of the terrestrial planets' mantles, which provide constraints on the total amount of mass accreted by a planet after core closure.",
+      "evidence_section": "Section 2.1, The geochemically-determined accretion histories of Earth and Mars"
+    },
+    {
+      "question_id": "astro_045",
+      "difficulty": "medium",
+      "question": "How does the relative growth rate (1/M)dM/dt scale with mass M during runaway growth of planetesimals, and what does this scaling imply about the mass distribution of large bodies?",
+      "expected_topic": "runaway growth scaling relations",
+      "answer": "During runaway growth, (1/M)dM/dt ∝ M^(1/3) (Equation 6), which leads to runaway growth. The mass distribution of large bodies formed in simulations relaxes to a power-law distribution dn_c/dm ∝ m^y with y ≈ -2.5, a power index smaller than -2 that is characteristic of runaway growth since most of the system mass is contained in small bodies.",
+      "evidence_section": "Section 3.1, Runaway Growth of Planetesimals, Equation (6)"
+    },
+    {
+      "question_id": "astro_046",
+      "difficulty": "medium",
+      "question": "What is the 'small Mars problem' as described in the paper, and what two approaches are discussed for resolving it?",
+      "expected_topic": "small Mars problem and proposed solutions",
+      "answer": "The small Mars problem refers to the fact that simulations with Jupiter and Saturn on circular orbits systematically produce Mars analogs that are far too massive (an order of magnitude too massive) compared to the real Mars. Two approaches discussed for resolving it are: (1) simulations starting with Jupiter and Saturn at their current orbital radii but with larger initial eccentricities (0.07-0.1), which reproduce Mars analogs with about the right mass; and (2) the Grand Tack model, which truncates the inner disk of embryos and planetesimals at 1 AU, naturally producing a small Mars.",
+      "evidence_section": "Section 6.1, Classical models with stationary gas giants; Section 6.3, The Grand Tack model"
+    },
+    {
+      "question_id": "astro_047",
+      "difficulty": "medium",
+      "question": "According to the pebble accretion model (LJ12) described in the paper, how does the accretion rate scale with planetesimal mass M during the initial 'super-runaway' phase, and how does this compare to the runaway accretion scenario for planetesimals?",
+      "expected_topic": "pebble accretion growth rate scaling",
+      "answer": "During the initial super-runaway phase of pebble accretion, dM/dt ∝ M², because R ∝ M and dM/dt = πρR²Δv (Equation 14). This is faster than the runaway accretion scenario for planetesimals, in which dM/dt ∝ M^(4/3).",
+      "evidence_section": "Section 3.2, Embryo formation by pebble accretion"
+    },
+    {
+      "question_id": "astro_048",
+      "difficulty": "medium",
+      "question": "What criteria did Walsh et al. (2011) use to anchor Jupiter's migration reversal point in the Grand Tack model, and what outer edge does this produce?",
+      "expected_topic": "Grand Tack model migration parameters",
+      "answer": "Walsh et al. (2011) anchored Jupiter's migration reversal point at 1.5 AU because this truncates the inner disk of embryos and planetesimals at 1.0 AU, creating an outer edge at the same location as invoked by Hansen (2009). Jupiter's formation zone was assumed to be ~3-5 AU, in the vicinity of the snow line.",
+      "evidence_section": "Section 6.3, The Grand Tack model"
+    },
+    {
+      "question_id": "astro_049",
+      "difficulty": "difficult",
+      "question": "How does the paper connect the radial mass concentration (RMC) values of simulated terrestrial planet systems in the classical model (§6.1) to the three identified problems of that model, and how do Grand Tack simulations compare on this metric according to Table 2 and Figure 8?",
+      "expected_topic": "RMC as a diagnostic for classical model failures versus Grand Tack",
+      "answer": "In the classical model, the terrestrial planet systems that form tend to be far too spread out radially, giving RMC values far smaller than the Solar System's value of 89.9; this low RMC is linked to too much mass existing beyond 1 AU in the form of large Mars analogs and embryos stranded in the asteroid belt. In contrast, Figure 8 and Table 2 show that the Grand Tack simulations produce a radial mass concentration RMC that is systematically higher than in classical model simulations, providing a better (checkmark, "✓") match to the Solar System's RMC constraint, whereas resonant and eccentric Jupiter-Saturn classical models fail (×) or only partially succeed (~) on this metric.",
+      "evidence_section": "Section 6.1 (three problems); Section 6.3, Grand Tack model results; Table 2 and Figure 8"
+    },
+    {
+      "question_id": "astro_050",
+      "difficulty": "difficult",
+      "question": "How does the paper explain the dichotomy between planetary embryo masses in the inner versus outer Solar System using the pebble accretion framework and the concept of a 'pressure bump', and what does Ida and Lin (2008) speculate about its location?",
+      "expected_topic": "pebble accretion pressure bump and embryo mass dichotomy",
+      "answer": "The paper explains that the dichotomy in embryo mass between the inner and outer Solar System might be caused by radial drift of pebbles being blocked at a disk 'pressure bump' at radius R_bump, where the gas's azimuthal velocity exceeds the Kepler velocity, so pebbles cannot drift from beyond R_bump to within it. Embryos growing interior to R_bump are 'starved' since they can only accrete pebbles within R_bump and are not in contact with the larger pebble reservoir beyond it, while embryos growing exterior to R_bump are not starved and can grow much larger within the gaseous disk's lifetime. The planetesimal-accretion model, by contrast, does not present a sharp radial boundary, making the dichotomy harder to explain in that framework. Ida and Lin (2008) speculated that the pressure bump could be located at the snow line, implying giant planet cores should form in the icy part of the disk and sub-Mars-mass embryos in the rocky part, consistent with the structure of the Solar System.",
+      "evidence_section": "Section 3.2, Embryo formation by pebble accretion (dichotomy discussion and pressure bump paragraphs)"
+    }
+  ]
+}

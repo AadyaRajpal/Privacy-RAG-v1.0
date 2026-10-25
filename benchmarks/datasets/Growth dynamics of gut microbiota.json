@@ -1,0 +1,86 @@
+Growth dynamics of gut microbiota in health and disease
+{
+  "paper": "Growth dynamics of gut microbiota in health and disease.pdf",
+  "questions": [
+    {
+      "question_id": "bio_041",
+      "difficulty": "easy",
+      "question": "What does the abbreviation PTR stand for in this paper?",
+      "expected_topic": "peak-to-trough ratio definition",
+      "answer": "PTR stands for peak-to-trough ratio, the ratio between DNA copy number near the replication origin (peak) and near the terminus (trough) of a bacterial genome.",
+      "evidence_section": "Main text, introduction of the PTR concept (paragraph beginning 'Here, we asked whether microbiota growth dynamics...')"
+    },
+    {
+      "question_id": "bio_042",
+      "difficulty": "easy",
+      "question": "Which bacterial species was used for the initial in vitro growth experiments described in Figure 1?",
+      "expected_topic": "in vitro growth experiments",
+      "answer": "Escherichia coli (K-12 strain) was grown in vitro and sequenced at multiple time points during late lag, exponential, and early stationary phase.",
+      "evidence_section": "Main text, paragraph describing in vitro E. coli culture experiments; Figure 1"
+    },
+    {
+      "question_id": "bio_043",
+      "difficulty": "easy",
+      "question": "In how many publicly available human metagenomic fecal samples did the authors observe similar E. coli coverage patterns as seen in vitro?",
+      "expected_topic": "human microbiome sample analysis",
+      "answer": "Similar patterns were found in 583 publicly available human metagenomic fecal samples.",
+      "evidence_section": "Main text, paragraph beginning 'Similar patterns to those seen in vitro were also found for E. coli...'; Figure 1B"
+    },
+    {
+      "question_id": "bio_044",
+      "difficulty": "easy",
+      "question": "What antibiotic was used to treat Citrobacter rodentium cultures to test whether PTR could detect bacteriostatic effects?",
+      "expected_topic": "antibiotic treatment experiment",
+      "answer": "Erythromycin, a bacteriostatic antibiotic, was used to treat an in vitro culture of nalidixic acid-resistant Citrobacter rodentium.",
+      "evidence_section": "Main text, paragraph describing erythromycin treatment; Figure 2A-C"
+    },
+    {
+      "question_id": "bio_045",
+      "difficulty": "medium",
+      "question": "According to the theoretical model referenced in the paper, how is PTR mathematically related to replication time (C-period) and generation time (G)?",
+      "expected_topic": "growth rate analysis",
+      "answer": "According to theoretical models, PTR = 2^(C/G), where C is the replication time (C-period) and G is the generation time, so 1/log2(PTR) is proportional to G/C.",
+      "evidence_section": "Main text, paragraph describing chemostat experiments and correlation with generation time; Figure S1B"
+    },
+    {
+      "question_id": "bio_046",
+      "difficulty": "medium",
+      "question": "What three sources of noise did the authors' computational pipeline need to address when calculating PTRs from complex metagenomic samples?",
+      "expected_topic": "computational methodology",
+      "answer": "The pipeline addressed (1) genomic differences between strains of a certain species, (2) copy number variation of different genomic regions, and (3) variable coverage levels stemming from sequencing depth.",
+      "evidence_section": "Main text, paragraph beginning 'To explore the utility of the PTR measure within the complex metagenomic setting...'"
+    },
+    {
+      "question_id": "bio_047",
+      "difficulty": "medium",
+      "question": "How did microbiota growth dynamics differ between mouse strains (Swiss Webster, BALB/c, and C57BL/6) grown under identical environmental conditions, and which bacterium drove this difference?",
+      "expected_topic": "host genetics and microbial growth",
+      "answer": "PTRs differed significantly across mouse strains, with BALB/c mice showing overall lower PTRs than C57BL/6 and Swiss Webster mice. This reduction was driven by Parabacteroides distasonis, which displayed consistently lower PTR in BALB/c mice than in the other strains.",
+      "evidence_section": "Main text, paragraph on mouse strain PTR comparison; Figure S10"
+    },
+    {
+      "question_id": "bio_048",
+      "difficulty": "medium",
+      "question": "What was found when comparing PTRs of the gut microbiome at different body sites (stool, tongue dorsum, and buccal mucosa)?",
+      "expected_topic": "body site-specific microbial growth",
+      "answer": "PTRs were significantly higher in tongue dorsum (1.36±0.006, n=229) and buccal mucosa (1.37±0.007, n=193) samples compared with stool samples (1.16±0.002, n=325), indicating site-specific differences in growth dynamics beyond differences in bacterial composition.",
+      "evidence_section": "Main text, paragraph on body-site microbial growth rates; Figure S12"
+    },
+    {
+      "question_id": "bio_049",
+      "difficulty": "difficult",
+      "question": "The paper argues that PTR-clinical parameter associations are independent of, and unobtainable from, bacterial relative abundance data. What three lines of evidence support this claim?",
+      "expected_topic": "disease-associated changes",
+      "answer": "The independence of PTR from abundance is supported by: (1) PTRs were correlated with clinical parameters using only samples in which the bacterium was present, withholding information about presence/absence; (2) only five of the 38 statistically significant PTR correlations were also significant for abundance with the same clinical parameter; and (3) 36 of the 38 significant PTR associations remained significant after correcting for relative abundance levels.",
+      "evidence_section": "Main text, paragraph beginning 'These associations are independent of- and unobtainable by examining bacterial abundances...'"
+    },
+    {
+      "question_id": "bio_050",
+      "difficulty": "difficult",
+      "question": "How did the PTR-based analysis of Eggerthella lenta in the PRISM cohort demonstrate an advantage of PTR over relative abundance measures in a clinical IBD context?",
+      "expected_topic": "growth rate analysis in disease",
+      "answer": "In a preliminary analysis of 40 PRISM cohort samples, only four bacteria passed the stringent pipeline filters, but Eggerthella lenta showed significantly different PTRs between patients with active Crohn's disease and patients in remission (FDR-corrected Mann-Whitney p<0.1), while neither the abundance of E. lenta nor of the other three species differed between active and quiescent Crohn's patients, showing that PTR reflects an independent feature of the gut microbiome's effect on the host that abundance alone misses.",
+      "evidence_section": "Main text, paragraph on PRISM cohort analysis of Eggerthella lenta"
+    }
+  ]
+}

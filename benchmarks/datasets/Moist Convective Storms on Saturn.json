@@ -1,0 +1,86 @@
+Moist Convective Storms on Saturn
+{
+  "paper": "Moist Convective Storms on Saturn.pdf",
+  "questions": [
+    {
+      "question_id": "astro_021",
+      "difficulty": "easy",
+      "question": "What are the three cloud layers that thermochemical models predict exist in Saturn's upper troposphere?",
+      "expected_topic": "Saturn's atmospheric composition",
+      "answer": "Ammonia, ammonium hydrosulfide, and water clouds, extending vertically between approximately 1 bar and 10 bar.",
+      "evidence_section": "Section 14.1 Introduction"
+    },
+    {
+      "question_id": "astro_022",
+      "difficulty": "easy",
+      "question": "What term is used for the radio signals detected by Voyager 1 that were later attributed to Saturn's lightning?",
+      "expected_topic": "Saturn Electrostatic Discharges (SEDs)",
+      "answer": "Saturn Electrostatic Discharges (SEDs), strong impulsive radio signals in the frequency range of a few MHz first detected in November 1980 by Voyager 1's radio instrument.",
+      "evidence_section": "Section 14.3.2, Lightning: Optical and radio emissions"
+    },
+    {
+      "question_id": "astro_023",
+      "difficulty": "easy",
+      "question": "How many Great White Spot (GWS) events have been observed so far, and in which hemisphere have they all occurred?",
+      "expected_topic": "Great White Spots",
+      "answer": "Only six GWS cases have been observed, and they have always occurred in the northern hemisphere.",
+      "evidence_section": "Section 14.2.3, Planetary-scale storms: Great White Spots"
+    },
+    {
+      "question_id": "astro_024",
+      "difficulty": "easy",
+      "question": "What is the approximate pressure level at which water clouds are thought to form on Saturn, according to the paper?",
+      "expected_topic": "Saturn's atmosphere",
+      "answer": "About 10 bars of pressure.",
+      "evidence_section": "Abstract"
+    },
+    {
+      "question_id": "astro_025",
+      "difficulty": "medium",
+      "question": "What three broad categories are used to classify Saturn's convective storms by spatial extent, and what is the approximate size range of each?",
+      "expected_topic": "storm classification",
+      "answer": "Mesoscale phenomena (~500-1000 km or smaller), synoptic-scale storms (active region ~2,000-8,000 km), and Great White Spots (GWS), planetary-scale events whose head can reach ~10,000 km or more and generate a wake encircling the planet.",
+      "evidence_section": "Section 14.2, Observations of Convective Storms"
+    },
+    {
+      "question_id": "astro_026",
+      "difficulty": "medium",
+      "question": "According to Sromovsky et al. (2018), what cloud-layer differences distinguish background clouds, dark ovals, and bright storms at 36.2°S?",
+      "expected_topic": "cloud structure",
+      "answer": "The major differences are due to the properties of an upper tropospheric cloud (altitude level 0.2-0.4 bar) and a deep dense cloud layer (base at ~3 bar); the tropospheric and deep clouds in dark ovals have lower optical depths than background clouds, while storms have thick optically deep clouds of large NH3-ice particles.",
+      "evidence_section": "Section 14.3.1, Cloud properties"
+    },
+    {
+      "question_id": "astro_027",
+      "difficulty": "medium",
+      "question": "What evidence links Saturn Electrostatic Discharges (SEDs) to an atmospheric rather than a ring origin?",
+      "expected_topic": "lightning origin",
+      "answer": "Kaiser et al. (1983) refuted the ring hypothesis using a visibility argument (the occultation by the planet was too long for a ring source), and later combined radio and imaging observations by Cassini, particularly the detection of SEDs at the same time and location as the 2004 'dragon storm' imaged by Cassini ISS, established the atmospheric origin.",
+      "evidence_section": "Section 14.3.2, Lightning: Optical and radio emissions"
+    },
+    {
+      "question_id": "astro_028",
+      "difficulty": "medium",
+      "question": "What does Equation (1) in the paper represent, and what value does it yield for Saturn's critical water mixing ratio?",
+      "expected_topic": "moist convection thermodynamics",
+      "answer": "Equation (1) defines the critical water mixing ratio (qv) at which the density-increasing effect of temperature and the density-increasing effect of water vapor abundance in a moist air parcel are equal; for Saturn this critical value is around 0.9%.",
+      "evidence_section": "Section 14.4.1, Thermodynamics; Equation (1) and Figure 14.9"
+    },
+    {
+      "question_id": "astro_029",
+      "difficulty": "difficult",
+      "question": "How do the observed periodicities of Saturn's equatorial, mid-latitude, and polar giant storms (as summarized in Section 14.6) compare, and what thermodynamic process discussed in Section 14.4.1 is proposed to explain these long timescales?",
+      "expected_topic": "storm periodicity and CAPE accumulation",
+      "answer": "The paper reports periodicities of approximately 60 years for equatorial GWS (1876-1933-1990), ~30 years for mid-latitude storms (1980(83)-2010), and ~60 years for polar storms (1960-2018(20)). These are linked to the slow accumulation and release of Convective Available Potential Energy (CAPE): because Saturn has a thick atmosphere and small radiative cooling flux, it takes decades for the shallow atmosphere above the cloud layer to cool and overcome convective inhibition, after which CAPE is spontaneously released as convection, a process modeled by Li and Ingersoll (2015).",
+      "evidence_section": "Section 14.4.1 (Thermodynamics) and Section 14.6 (Discussion and conclusions)"
+    },
+    {
+      "question_id": "astro_030",
+      "difficulty": "difficult",
+      "question": "How do the mass flow requirements from shallow-water (SW) simulations relate to the observed differences in storm dynamics between the GWS and the smaller synoptic-scale/polar storms, and how does this connect to the anticyclone formation described for the 2010 GWS?",
+      "expected_topic": "storm intensity and anticyclone dynamics",
+      "answer": "SW simulations show that the 2018/2020 polar storms and the mid-latitude 'storm alley' storms require an injected mass flow volume only 0.01-0.1 of that needed to generate a typical GWS, indicating GWS events are driven by far more intense convective sources. For the 2010 GWS specifically, this stronger source produces a divergence that adjusts to geostrophic balance under Saturn's rapid rotation, generating a strong anticyclonic circulation (~10,000 km wide) that moves westward 10 ms⁻¹ faster than the background wind and interacts with cyclonic and anticyclonic regions to produce a planetary-scale disturbance.",
+      "evidence_section": "Section 14.5.2, Simulation results"
+    }
+  ]
+}

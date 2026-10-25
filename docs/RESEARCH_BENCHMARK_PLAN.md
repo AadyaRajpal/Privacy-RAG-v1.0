@@ -193,7 +193,7 @@ The runner (future work) must:
 - `benchmarks/` skeleton (README, datasets, configs, scripts, results).
 - `benchmarks/scripts/run_benchmark.py` runner (per the contract above).
 - **Instrumentation adapter** — thin wrapper that times the existing retrieval/embedding/generation/eval methods in-process (no pipeline rewrite).
-- **Retrieval-mode toggle harness** for E7 (vector / keyword / hybrid / hybrid+rerank) built on the existing components.
+- **Retrieval-mode toggle harness** for E7 (vector / keyword / hybrid, where hybrid IS the existing RRF fusion; there is no fourth mode and hybrid_rerank is UNAVAILABLE - V1.0 ships no reranker) built on the existing components.
 - **Resource monitor** — psutil (local) or Docker stats (container) capture for E4.
 - **Dataset utility** — pin/copy the corpus to `benchmarks/datasets/` and record hashes.
 - **Result schema writers** — `run_meta.json` / `raw.jsonl` / `summary.json` / `summary.csv`.
@@ -209,7 +209,7 @@ The runner (future work) must:
 - The environment must be re-verified in the V1.0 workspace before any run (Docker Desktop availability, backend, DB, Ollama models and `.env`).
 ### Independent variables (controlled / recorded)
 - Concurrency level `C ∈ {1, 2, 5, 10}` (bounded by `OLLAMA_NUM_PARALLEL`).
-- Retrieval mode `M ∈ {vector, keyword, hybrid, hybrid_rerank}` (E7 only, in-process toggle over existing components).
+- Retrieval mode `M ∈ {vector, keyword, hybrid}` (E7 only, in-process toggle over existing components; hybrid IS the existing RRF fusion; `hybrid_rerank` is UNAVAILABLE - V1.0 ships no reranker component).
 - Dataset / query set (pinned file set; dataset hash recorded).
 - `top_k` (fixed; recorded).
 - Chunking configuration (recorded).
@@ -221,6 +221,6 @@ The runner (future work) must:
 - Latency: TTFT, end-to-end, percentile ladder (p50/p95/p99), per-stage times.
 - Throughput: queries/sec, tokens/sec, chunks/min, pages/min.
 - Resources: CPU %, RAM (peak/resident), disk delta.
-- Retrieval (E7): recall@k, MRR, hit-rate.
+- Retrieval (E7): answer_overlap_hit_rate_at_k, answer_overlap_recall_at_k, answer_overlap_mrr_at_k - AUTOMATED SILVER-LABEL proxies (lexical overlap of authored reference answers vs retrieved chunk content), NOT human-annotated gold labels; null when no positive silver label exists, never zero.
 - Evaluation (E9): faithfulness, relevance, context precision, hallucination guard result, and any other metrics the V1.0 eval service actually produces.
 - Privacy (E8): cross-tenant / cross-project leakage, citation leakage.

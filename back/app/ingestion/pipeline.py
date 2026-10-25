@@ -72,11 +72,18 @@ OLLAMA_WIKI_MODEL = os.getenv("OLLAMA_WIKI_MODEL", "llama3.2:3b")
 #: Hard cap per source file (protects the pipeline from huge uploads).
 MAX_FILE_SIZE_MB = float(os.getenv("INGEST_MAX_FILE_MB", "50"))
 #: Embedding batches are issued in groups of this size (throughput NFR-1.5).
-EMBED_BATCH_SIZE = 50
+EMBED_BATCH_SIZE = 10
 #: Concurrent embedding calls — matched to Ollama's OLLAMA_NUM_PARALLEL so
 #: requests never queue behind each other and trip the client read timeout
 #: (a queued batch of 10 against 2 workers produced zero-vector chunks).
 EMBED_MAX_CONCURRENT = max(2, int(os.getenv("OLLAMA_NUM_PARALLEL", "2")))
+#: Bounded retries for transient Ollama transport faults (connect/read/pool
+#: timeouts, connection resets) during embedding. Non-transient errors
+#: (wrong-dim ValueError, HTTP 4xx) are NOT retried and fail fast.
+EMBED_MAX_RETRIES = max(0, int(os.getenv("EMBED_MAX_RETRIES", "3")))
+#: Base backoff (seconds) between embedding retries; doubles each attempt.
+#: Tests set this to 0 to stay fast and deterministic.
+EMBED_RETRY_BASE_S = float(os.getenv("EMBED_RETRY_BASE_S", "0.5"))
 #: Wiki-extraction generation is CPU-bound and slow on the local box (a
 #: single /api/generate can take ~90s). Batch ingest runs up to 5 files
 #: concurrently; 5 queued generates against OLLAMA_NUM_PARALLEL=2 all died
@@ -105,6 +112,28 @@ def _is_local_only(url: str) -> bool:
 
 
 # ── EmbeddingService ─────────────────────────────────────────────────────────
+
+def _is_transient_embed_error(exc: BaseException) -> bool:
+    """True when ``exc`` (or anything in its cause chain) is a transient
+    Ollama transport fault worth retrying: connection/read/pool timeouts or
+    resets. Wrong-dimension validation errors and HTTP status errors are not
+    transient. Router-wrapped :class:`ProviderError` is unwrapped via
+    ``__cause__`` (``raise ... from exc``)."""
+    seen: BaseException | None = exc
+    depth = 0
+    while seen is not None and depth < 8:
+        if isinstance(seen, httpx.TransportError):
+            return True
+        seen = seen.__cause__
+        depth += 1
+    return False
+
+
+class EmbeddingError(RuntimeError):
+    """Raised in strict mode when a chunk cannot be embedded (transient
+    retries exhausted or a non-transient failure). Lets ``ingest_file`` abort
+    and roll back instead of committing a zero-vector chunk."""
+
 
 class EmbeddingService:
     """Async client for local nomic-embed-text embeddings.
@@ -175,22 +204,55 @@ class EmbeddingService:
             )
         return [float(v) for v in vector]
 
-    async def embed_batch(self, texts: list[str]) -> list[list[float]]:
+    async def embed_batch(
+        self, texts: list[str], *, strict: bool = False
+    ) -> list[list[float]]:
         """Batch embedding for ingestion throughput. Each result is
-        ``EMBEDDING_DIM``-dim; failed items become zero vectors."""
+        ``EMBEDDING_DIM``-dim.
+
+        Transient Ollama transport faults (connect/read/pool timeout, reset)
+        are retried with bounded exponential backoff. When retries are
+        exhausted — or a non-transient error occurs (wrong dim, HTTP 4xx) —
+        behaviour depends on ``strict``:
+
+        * ``strict=False`` (default, interactive ingest): the item degrades to
+          a zero vector (logged), so one bad chunk cannot abort the document.
+        * ``strict=True`` (bulk Phase-4 ingest): an :class:`EmbeddingError` is
+          raised so ``ingest_file`` aborts and rolls back — no document with
+          zero-vector chunks is ever committed.
+        """
         semaphore = asyncio.Semaphore(self.MAX_CONCURRENT)
 
         async def _one(index: int, text: str) -> list[float]:
             async with semaphore:
-                try:
-                    return await self.embed(text)
-                except Exception as exc:
-                    logger.error(
-                        "embed_failed index=%d error=%s",
-                        index,
-                        f"{type(exc).__name__}: {str(exc)[:100]}",
-                    )
-                    return [0.0] * EMBEDDING_DIM
+                attempt = 0
+                while True:
+                    try:
+                        return await self.embed(text)
+                    except Exception as exc:
+                        transient = _is_transient_embed_error(exc)
+                        if transient and attempt < EMBED_MAX_RETRIES:
+                            backoff = EMBED_RETRY_BASE_S * (2 ** attempt)
+                            logger.warning(
+                                "embed_retry index=%d attempt=%d/%d "
+                                "backoff=%.2fs error=%r",
+                                index, attempt + 1, EMBED_MAX_RETRIES,
+                                backoff, exc,
+                            )
+                            await asyncio.sleep(backoff)
+                            attempt += 1
+                            continue
+                        logger.error(
+                            "embed_failed index=%d transient=%s attempts=%d "
+                            "error=%r",
+                            index, transient, attempt + 1, exc,
+                        )
+                        if strict:
+                            raise EmbeddingError(
+                                f"embedding failed at index {index} "
+                                f"after {attempt + 1} attempt(s): {exc!r}"
+                            ) from exc
+                        return [0.0] * EMBEDDING_DIM
 
         return await asyncio.gather(*[_one(i, t) for i, t in enumerate(texts)])
 
@@ -223,7 +285,17 @@ class IngestionState:
     project: str
     user_id: str
     force: bool = False
+    #: When True (bulk Phase-4 ingest), a failed embedding aborts ingestion
+    #: and rolls back instead of substituting a zero vector, and a zero-vector
+    #: integrity guard rejects the write. Defaults False for interactive use.
+    strict_embeddings: bool = False
     document_id: str | None = None
+    #: Captured by node_parse, consumed by node_embed_and_write. The document
+    #: row is written AFTER embedding (in the same transaction as the chunks)
+    #: rather than before it, so a failed embedding cannot leave an orphaned
+    #: document row that a later retry would misread as "deduplicated".
+    content_hash: str | None = None
+    file_type: str | None = None
     chunks: list[Chunk] = field(default_factory=list)
     embeddings: list[list[float]] = field(default_factory=list)
     wiki_content: str | None = None
@@ -285,16 +357,19 @@ async def node_parse(state: IngestionState, repo: Repository) -> IngestionState:
         state.deduplicated = True
         return state
 
-    state.document_id = await repo.insert_document(
-        user_id=state.user_id,
-        project=state.project,
-        file_path=state.file_path,
-        content_hash=content_hash,
-        file_type=path.suffix.lstrip(".").lower(),
-    )
+    # Parse into chunks but DO NOT write the document row here. The document
+    # row is inserted by node_embed_and_write AFTER embedding succeeds, in the
+    # same transaction as the chunks — so a failed embedding cannot leave an
+    # orphaned document row that a later retry would misread as "deduplicated".
+    state.content_hash = content_hash
+    state.file_type = path.suffix.lstrip(".").lower()
     state.chunks = parser.parse(state.file_path)
     if not state.chunks:
         state.errors.append(f"no chunks produced from {state.file_path}")
+    # Release the pooled connection before the slow Ollama calls so it is not
+    # held idle-in-transaction across embedding. node_embed_and_write re-opens
+    # a fresh transaction (re-applying RLS) for the writes.
+    await repo.end_read_transaction()
     return state
 
 
@@ -461,9 +536,36 @@ async def node_embed_and_write(
     embeddings: list[list[float]] = []
     for batch_start in range(0, len(state.chunks), EMBED_BATCH_SIZE):
         batch = state.chunks[batch_start : batch_start + EMBED_BATCH_SIZE]
-        embeddings.extend(await embedder.embed_batch([c.content for c in batch]))
+        embeddings.extend(await embedder.embed_batch(
+            [c.content for c in batch], strict=state.strict_embeddings
+        ))
     state.embeddings = embeddings
     state.embedding_duration_ms = int((time.monotonic() - embed_start) * 1000)
+
+    # Strict integrity guard: never persist a zero-vector embedding. In strict
+    # mode embed_batch already raises on failure, but this also rejects a zero
+    # vector from any other source before a single row is written.
+    if state.strict_embeddings:
+        zero_idx = [i for i, v in enumerate(embeddings) if not any(v)]
+        if zero_idx:
+            state.errors.append(
+                f"strict_embeddings: refusing to write {len(zero_idx)} "
+                f"zero-vector embedding(s) at chunk index {zero_idx[:10]}"
+            )
+            return state
+
+    # Open a fresh transaction for the write phase and insert the document
+    # row HERE (after embedding succeeded), so document + chunks + eval log
+    # commit atomically. node_parse released the connection after parsing, so
+    # RLS must be re-applied on this new transaction before any data write.
+    await repo.apply_rls_context()
+    state.document_id = await repo.insert_document(
+        user_id=state.user_id,
+        project=state.project,
+        file_path=state.file_path,
+        content_hash=state.content_hash,
+        file_type=state.file_type,
+    )
 
     inserts = [
         ChunkInsert(
@@ -527,10 +629,12 @@ class IngestionPipeline:
         self.embedder = embedder or EmbeddingService(router=get_llm_router())  # V3 L6
 
     async def run(
-        self, file_path: str, project: str, user_id: str, force: bool = False
+        self, file_path: str, project: str, user_id: str, force: bool = False,
+        strict_embeddings: bool = False,
     ) -> IngestionState:
         state = IngestionState(
-            file_path=file_path, project=project, user_id=user_id, force=force
+            file_path=file_path, project=project, user_id=user_id, force=force,
+            strict_embeddings=strict_embeddings,
         )
         try:
             # V3 L7 — the 4-node LangGraph workflow is the orchestrator.
@@ -552,11 +656,14 @@ async def ingest_file(
     file_path: str,
     force: bool = False,
     embedder: EmbeddingService | None = None,
+    strict_embeddings: bool = False,
 ) -> IngestResult:
     """Ingest one file end-to-end. Raises :class:`IngestionError` when any
     node recorded a failure; deduplicated files return immediately."""
     pipeline = IngestionPipeline(repo, embedder)
-    state = await pipeline.run(file_path, project, user_id, force)
+    state = await pipeline.run(
+        file_path, project, user_id, force, strict_embeddings
+    )
     if state.errors:
         raise IngestionError(state.errors[0])
     return IngestResult(
@@ -575,6 +682,7 @@ async def ingest_project(
     force: bool = False,
     base_dir: str | None = None,
     max_concurrency: int = 5,
+    strict_embeddings: bool = False,
 ) -> tuple[list[IngestResult], list[str]]:
     """Batch entry point for the /api/v1/ingest router. ``paths=None``
     discovers every supported file under ``base_dir/project``. File-level
@@ -598,7 +706,8 @@ async def ingest_project(
     async def _run(file_repo: Repository, file_path: str, own_session: bool) -> None:
         try:
             result = await ingest_file(
-                file_repo, user_id, project, file_path, force, embedder
+                file_repo, user_id, project, file_path, force, embedder,
+                strict_embeddings,
             )
             if own_session:
                 await file_repo.session.commit()

@@ -1,5 +1,5 @@
 #!/bin/bash
-# infra/scripts/migrate.sh — one-shot schema bootstrap used by the
+# infra/scripts/migrate.sh â€” one-shot schema bootstrap used by the
 # `db-migrate` docker-compose service (also runnable ad hoc inside the
 # backend image). Idempotent: CREATE EXTENSION IF NOT EXISTS + create_all
 # with checkfirst. Real schema evolution belongs to Alembic migrations.
@@ -23,7 +23,7 @@ async def migrate() -> None:
         await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         await conn.run_sync(Base.metadata.create_all)
 
-        # ── V3 upgrade path for databases created before the L11/L13 schema ──
+        # â”€â”€ V3 upgrade path for databases created before the L11/L13 schema â”€â”€
         # Every statement is idempotent; fresh databases are already aligned
         # by create_all above.
         await conn.execute(
@@ -55,7 +55,7 @@ async def migrate() -> None:
             )
         )
 
-        # ── L13 chargeback materialised view (not expressible in create_all) ──
+        # â”€â”€ L13 chargeback materialised view (not expressible in create_all) â”€â”€
         await conn.execute(
             text(
                 """
@@ -87,6 +87,7 @@ async def migrate() -> None:
                 "ON chargeback_summary (billing_period, email, model_used)"
             )
         )
+
     await dispose_engine()
 
 

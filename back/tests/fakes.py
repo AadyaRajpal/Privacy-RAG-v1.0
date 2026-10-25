@@ -80,6 +80,43 @@ class FakeRepository:
     def __init__(self, user_id: str, store: FakeStore) -> None:
         self.user_id = user_id
         self.store = store
+        self.session = _MockSession()
+
+    # ── Minimal async session stand-in for recorder unit tests ──────────────────────────
+
+
+class _MockSession:
+    """Minimal async session stand-in for recorder unit tests."""
+
+    def __init__(self) -> None:
+        self.added = []
+        self.flushed = 0
+
+    def add(self, obj):
+        self.added.append(obj)
+
+    async def flush(self):
+        self.flushed += 1
+
+    async def get(self, cls, ident):
+        if cls.__name__ == "GraphRunNode":
+            for obj in reversed(self.added):
+                if hasattr(obj, "node_event_id") and str(obj.node_event_id) == str(ident):
+                    return obj
+        if cls.__name__ == "GraphRun":
+            for obj in reversed(self.added):
+                if hasattr(obj, "run_id") and str(obj.run_id) == str(ident):
+                    return obj
+        return None
+    #: The production pipeline calls these around the embedding phase; the
+    #: in-memory store has no pooled connection, so both are intentional
+    #: no-ops that keep the double faithful to the Repository surface.
+
+    async def apply_rls_context(self, user_id: str | None = None) -> None:
+        return None
+
+    async def end_read_transaction(self) -> None:
+        return None
 
     # ── Sessions & turns (query agent) ──────────────────────────────────────
 
@@ -291,10 +328,20 @@ class FakeEmbeddingService:
         self.calls.append(text)
         return [1.0 / math.sqrt(self.DIM)] * self.DIM
 
-    async def embed_batch(self, texts: list[str]) -> list[list[float]]:
+    async def embed_batch(
+        self, texts: list[str], *, strict: bool = False
+    ) -> list[list[float]]:
         vectors: list[list[float]] = []
         for index, text in enumerate(texts):
             if index in self.fail_indexes:
+                if strict:
+                    # Mirror EmbeddingService strict mode: fail the batch
+                    # instead of substituting a zero vector.
+                    from app.ingestion.pipeline import EmbeddingError
+
+                    raise EmbeddingError(
+                        f"fake embedding failed at index {index}"
+                    )
                 vectors.append([0.0] * self.DIM)
                 continue
             vectors.append(await self.embed(text))

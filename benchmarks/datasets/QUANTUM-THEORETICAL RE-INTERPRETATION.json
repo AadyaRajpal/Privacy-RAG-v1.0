@@ -1,0 +1,86 @@
+QUANTUM-THEORETICAL RE-INTERPRETATION
+{
+  "paper": "QUANTUM-THEORETICAL RE-INTERPRETATION.pdf",
+  "questions": [
+    {
+      "question_id": "astro_031",
+      "difficulty": "easy",
+      "question": "What historical reinterpretation does the paper say inspired its approach to financial modeling?",
+      "expected_topic": "motivation and inspiration",
+      "answer": "Heisenberg's 1925 reinterpretation of classical kinematics, in which he rejected unobservable electron orbits and focused solely on measurable spectral lines; the paper advocates a similar abandonment of unobservable variables (like 'information') in finance.",
+      "evidence_section": "Section 1, Introduction: From Classical Assumptions to Observable Quantities"
+    },
+    {
+      "question_id": "astro_032",
+      "difficulty": "easy",
+      "question": "What Hilbert space and price operator does the paper use to construct its price lattice framework?",
+      "expected_topic": "mathematical setting",
+      "answer": "The Hilbert space is H = ℓ²(Z) with canonical basis {|n⟩}, and the price operator is defined by Ŝ|n⟩ = (S₀ + nΔS)|n⟩, self-adjoint on its maximal domain.",
+      "evidence_section": "Mathematical setting (price lattice and conjugacy)"
+    },
+    {
+      "question_id": "astro_033",
+      "difficulty": "easy",
+      "question": "According to the paper, what unobservable quantity does the conventional Black-Scholes-Merton framework critically depend on?",
+      "expected_topic": "critique of conventional pricing theory",
+      "answer": "The BSM model critically depends on an unobservable quantity—'information'—which cannot be directly measured.",
+      "evidence_section": "Section 1, Introduction"
+    },
+    {
+      "question_id": "astro_034",
+      "difficulty": "easy",
+      "question": "What is the financial uncertainty principle stated in the paper, and which operators does it relate?",
+      "expected_topic": "uncertainty principle",
+      "answer": "The financial uncertainty principle is ΔS · ΔP ≥ ℏ/2, relating the price operator Ŝ and the conjugate momentum operator P̂, derived from the canonical commutation relation [Ŝ, P̂]Ψ = iℏΨ.",
+      "evidence_section": "Mathematical setting, Equation (0.2)"
+    },
+    {
+      "question_id": "astro_035",
+      "difficulty": "medium",
+      "question": "How does the paper define the frequency operator ω̂_α, and what does its diagonal matrix element ω(n, n−α) represent?",
+      "expected_topic": "transition frequency definitions",
+      "answer": "The frequency operator is defined as ω̂_α := f(Ŝ) − T₋α f(Ŝ) Tα (Equation 1.1). Its diagonal matrix element ω(n, n−α) := ⟨n|ω̂_α|n⟩ = f(Sₙ) − f(Sₙ₋α) (Equation 1.2) represents the transition frequency carried by a transition from state n to state n−α, given by the difference of spectral values of f(Ŝ) at the two states.",
+      "evidence_section": "Section 1.1, Definition and Additivity of Transition Frequencies"
+    },
+    {
+      "question_id": "astro_036",
+      "difficulty": "medium",
+      "question": "What two canonical forms of f(S) does the paper derive, and under what respective assumptions?",
+      "expected_topic": "derivation of the frequency function f(S)",
+      "answer": "Under the assumption of index homogeneity (transition frequency independent of n for fixed gap α), the paper derives an affine form f(S) = aS + b (Lemma 1.1, Eq. 1.6). Under the assumption of scale homogeneity (transition frequency depends only on the ratio Sₙ/Sₙ₋α), it derives a logarithmic form f(S) = c log S + b (Eq. 1.8), using the multiplicative Cauchy equation.",
+      "evidence_section": "Section 1.1, Lemma 1.1 and the following Proposition on scale homogeneity"
+    },
+    {
+      "question_id": "astro_037",
+      "difficulty": "medium",
+      "question": "What is the nonlocal risk-neutral pricing PDE derived in the paper, and what constraint must the jump rates γ_α satisfy under risk neutrality?",
+      "expected_topic": "nonlocal pricing equation",
+      "answer": "The nonlocal pricing PDE is ∂ₜV(t,s) + Σ_α γ_α[V(t, s e^{αΔx}) − V(t,s)] − rV(t,s) = 0. Under risk neutrality, the jump rates must satisfy Σ_α γ_α(e^{αΔx} − 1) = r (Equation 2.23/Theorem 1, Equation 2.24).",
+      "evidence_section": "Section 2.6, Theorem 1 (Nonlocal risk-neutral pricing equation)"
+    },
+    {
+      "question_id": "astro_038",
+      "difficulty": "medium",
+      "question": "How does the paper distinguish the roles of H_freq and H_conv as generators in its framework?",
+      "expected_topic": "roles of frequency and convolution generators",
+      "answer": "H_freq := ℏf(Ŝ) is diagonal and encodes transition frequencies through spectral differences, governing phases: ⟨n|X(t)|m⟩ = ⟨n|X|m⟩e^{i[f(Sₙ)−f(Sₘ)]t}. H_conv := ℏΣ_α K(α)Tα is translation-invariant and governs actual propagation/transport between states, diagonal in Fourier space with dispersion E(k) = ℏΣ_α K(α)e^{−ikα}. The paper describes them as complementary: H_freq fixes phases through spectral differences while H_conv generates transport and diffusion.",
+      "evidence_section": "Section 2.4, On the Roles of f(Ŝ) and K(α) as Generators"
+    },
+    {
+      "question_id": "astro_039",
+      "difficulty": "difficult",
+      "question": "How does the paper connect the GKSL (Lindblad) master equation to the classical nonlocal pricing generator, and what condition on the observable and state causes this reduction?",
+      "expected_topic": "quantum-to-classical reduction of pricing dynamics",
+      "answer": "The paper shows that the classical generator L_S in Equation (2.22) arises as the diagonal (decoherent) restriction of the Lindblad-Heisenberg generator L*(O) = (i/ℏ)[H,O] + Σ_α(L†_α O L_α − ½{L†_α L_α, O}) with L_α = √γ_α T_α. When the observable O is diagonal, O = f(S), the commutator term vanishes and L* reduces exactly to the classical jump generator L_S, so the nonlocal risk-neutral pricing equation emerges as the risk-neutral projection of the full Lindblad-Heisenberg dynamics when phase coherence and operator interference effects are suppressed.",
+      "evidence_section": "Section 2.6, discussion following Theorem 1 (classical limit of Lindblad-Heisenberg generator)"
+    },
+    {
+      "question_id": "astro_040",
+      "difficulty": "difficult",
+      "question": "How does the paper's classical limit theorem (Theorem 2) connect the moments of the jump rates γ_α to recovery of the Black-Scholes-Merton PDE, and what condition ties the risk-neutral constraint to the drift and volatility parameters?",
+      "expected_topic": "classical limit to Black-Scholes-Merton",
+      "answer": "Theorem 2 assumes moment limits a₁(Δx) := Σ_α γ_α α Δx → a₁ and a₂(Δx) := Σ_α γ_α(αΔx)² → σ² ∈ (0,∞), plus a third-order smallness condition a₃(Δx) := Σ_α γ_α|αΔx|³ → 0 as Δx ↓ 0. Under these conditions and the risk-neutral constraint (2.23) holding for each Δx, it follows that a₁ + ½σ² = r, and the generator L_S converges to L_BSM g = (rs)∂ₛg(s) + ½σ²s²∂ₛₛg(s), so solutions of the nonlocal pricing equation converge to the classical solution of the Black-Scholes-Merton PDE.",
+      "evidence_section": "Section 2.6, Theorem 2 (Classical limit to Black–Scholes–Merton)"
+    }
+  ]
+}

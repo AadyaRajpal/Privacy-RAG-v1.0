@@ -13,7 +13,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from sqlalchemy.dialects import postgresql
+from sqlalchemy.sql.elements import TextClause
 
+import app.database.repository as _repository
 from app.database.repository import ChunkInsert, Repository
 
 USER_ID = str(uuid_lib.uuid4())
@@ -84,6 +86,14 @@ async def test_apply_rls_context_requires_explicit_user(mock_session):
     unbound = Repository(session=mock_session, user_id=None)
     with pytest.raises(ValueError):
         await unbound.apply_rls_context()
+
+
+async def test_end_read_transaction_rolls_back_to_release_connection(repo, mock_session):
+    """end_read_transaction must roll the session back so the pooled connection
+    is returned before the slow embedding phase (read-only txn — discards
+    nothing)."""
+    await repo.end_read_transaction()
+    mock_session.rollback.assert_awaited_once()
 
 
 async def test_malformed_uuid_raises_value_error(repo):
@@ -270,7 +280,148 @@ async def test_get_session_history_maps_contract_turns(repo, mock_session):
     assert turns[0].eval_scores.result == "pass"
 
 
-# ── Eval logging ─────────────────────────────────────────────────────────────
+# ── Retrieval hardening (search SQL) ─────────────────────────────────────
+
+
+def test_no_dead_class_level_hybrid_sql_definition():
+    """The shadowing class-level ``_HYBRID_SEARCH_SQL`` string must be
+    removed; the module-level parameterised ``text()`` constant is the single
+    source of truth used by every search method."""
+    assert not hasattr(Repository, "_HYBRID_SEARCH_SQL")
+    assert isinstance(_repository._HYBRID_SEARCH_SQL, TextClause)
+    assert isinstance(_repository._VECTOR_SEARCH_SQL, TextClause)
+    assert isinstance(_repository._KEYWORD_SEARCH_SQL, TextClause)
+
+
+def test_vector_search_sql_joins_parent_document_and_excludes_zero_norms():
+    compiled = str(
+        _repository._VECTOR_SEARCH_SQL.compile(dialect=postgresql.dialect())
+    )
+    assert "FROM chunks c" in compiled
+    assert "JOIN documents d ON d.document_id = c.document_id" in compiled
+    assert "c.user_id = %(user_id)s" in compiled
+    assert "d.user_id = %(user_id)s" in compiled
+    assert "c.project = %(project)s" in compiled
+    assert "d.project = %(project)s" in compiled
+    assert "c.embedding IS NOT NULL" in compiled
+    assert "l2_norm(c.embedding) > 0" in compiled
+    assert "ORDER BY c.embedding <=>" in compiled
+
+
+def test_keyword_search_sql_joins_parent_document_without_semantic_change():
+    compiled = str(
+        _repository._KEYWORD_SEARCH_SQL.compile(dialect=postgresql.dialect())
+    )
+    assert "FROM chunks c" in compiled
+    assert "JOIN documents d ON d.document_id = c.document_id" in compiled
+    assert "c.user_id = %(user_id)s" in compiled
+    assert "d.user_id = %(user_id)s" in compiled
+    assert "c.project = %(project)s" in compiled
+    assert "d.project = %(project)s" in compiled
+    assert "c.tsv @@ plainto_tsquery('english', %(query_text)s" in compiled
+    assert "l2_norm" not in compiled  # keyword semantics unchanged
+
+
+def test_hybrid_search_sql_scopes_both_ctes_and_excludes_zero_norms_on_vector_path():
+    compiled = str(
+        _repository._HYBRID_SEARCH_SQL.compile(dialect=postgresql.dialect())
+    )
+    assert compiled.count("JOIN documents d ON d.document_id = c.document_id") == 2
+    assert compiled.count("c.user_id = %(user_id)s") >= 2
+    assert compiled.count("d.user_id = %(user_id)s") >= 2
+    assert compiled.count("c.project = %(project)s") >= 2
+    assert compiled.count("d.project = %(project)s") >= 2
+    # Zero-norm exclusion applies to the vector ANN path only.
+    assert compiled.count("l2_norm(c.embedding) > 0") == 1
+    assert "ts_rank_cd(c.tsv, plainto_tsquery('english', %(query_text)s" in compiled
+
+
+async def test_search_vector_executes_hardened_statement(repo, mock_session):
+    row = {
+        "chunk_id": uuid_lib.uuid4(),
+        "document_id": uuid_lib.uuid4(),
+        "content": "vector result",
+        "project": "research",
+        "ann_rank": 1,
+        "bm25_rank": None,
+        "rrf_score": 0.0,
+        "vector_score": 0.91,
+    }
+    mock_session.execute.return_value = FakeResult(rows=[row])
+    results = await repo.search_vector([0.5] * 768, USER_ID, "research", top_k=4)
+
+    assert len(results) == 1
+    assert results[0].content == "vector result"
+    assert results[0].vector_score == 0.91
+    assert results[0].bm25_rank is None
+
+    stmt, params = mock_session.execute.await_args.args
+    assert stmt is _repository._VECTOR_SEARCH_SQL
+    assert params["user_id"] == uuid_lib.UUID(USER_ID)
+    assert params["project"] == "research"
+    assert params["top_k"] == 4
+    assert params["query_embedding"].startswith("[0.5")
+    assert params["query_embedding"].endswith("]")
+
+
+async def test_search_keyword_executes_hardened_statement(repo, mock_session):
+    row = {
+        "chunk_id": uuid_lib.uuid4(),
+        "document_id": uuid_lib.uuid4(),
+        "content": "keyword result",
+        "project": "research",
+        "ann_rank": None,
+        "bm25_rank": 2,
+        "rrf_score": 0.0,
+        "vector_score": 0.0,
+    }
+    mock_session.execute.return_value = FakeResult(rows=[row])
+    results = await repo.search_keyword("HNSW index", USER_ID, None, top_k=3)
+
+    stmt, params = mock_session.execute.await_args.args
+    assert stmt is _repository._KEYWORD_SEARCH_SQL
+    assert params["user_id"] == uuid_lib.UUID(USER_ID)
+    assert params["project"] is None
+    assert params["query_text"] == "HNSW index"
+    assert params["top_k"] == 3
+
+    assert len(results) == 1
+    assert results[0].content == "keyword result"
+    assert results[0].bm25_rank == 2
+    assert results[0].vector_score == 0.0
+
+
+async def test_search_hybrid_executes_hardened_statement(repo, mock_session):
+    row = {
+        "chunk_id": uuid_lib.uuid4(),
+        "document_id": uuid_lib.uuid4(),
+        "content": "hybrid result",
+        "project": "research",
+        "ann_rank": 1,
+        "bm25_rank": 3,
+        "rrf_score": 0.02,
+        "vector_score": 0.8,
+    }
+    mock_session.execute.return_value = FakeResult(rows=[row])
+    results = await repo.search_hybrid(
+        [0.25] * 768, "HNSW index", USER_ID, "research"
+    )
+
+    stmt, params = mock_session.execute.await_args.args
+    assert stmt is _repository._HYBRID_SEARCH_SQL
+    assert params["user_id"] == uuid_lib.UUID(USER_ID)
+    assert params["project"] == "research"
+    assert params["top_k"] == 10
+
+    assert len(results) == 1
+    assert results[0].content == "hybrid result"
+    assert results[0].ann_rank == 1
+    assert results[0].bm25_rank == 3
+    assert results[0].rrf_score == 0.02
+
+
+# ── Eval logging ─────────────────────────────────────────────────────────
+
 
 async def test_write_eval_log_rejects_unknown_columns(repo):
     with pytest.raises(ValueError):

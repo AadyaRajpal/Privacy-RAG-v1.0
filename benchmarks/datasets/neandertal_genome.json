@@ -1,0 +1,85 @@
+{
+  "paper": "A Draft Sequence of the Neandertal Genome.pdf",
+  "questions": [
+    {
+      "question_id": "bio_001",
+      "difficulty": "easy",
+      "question": "How many billion nucleotides compose the draft Neandertal genome sequence presented in the paper?",
+      "expected_topic": "Neandertal genome sequencing",
+      "answer": "More than 4 billion nucleotides.",
+      "evidence_section": "Abstract"
+    },
+    {
+      "question_id": "bio_002",
+      "difficulty": "easy",
+      "question": "From which cave were the three Neandertal bones (Vi33.16, Vi33.25, Vi33.26) used for genome sequencing recovered?",
+      "expected_topic": "Neandertal sample origin",
+      "answer": "Vindija Cave in Croatia.",
+      "evidence_section": "Paleontological samples section; Fig. 1"
+    },
+    {
+      "question_id": "bio_003",
+      "difficulty": "easy",
+      "question": "Which two sequencing platforms were used to generate the Neandertal genome data?",
+      "expected_topic": "sequencing technology",
+      "answer": "The Roche/454 (GS FLX/Titanium) platform and the Illumina/Solexa GAII platform.",
+      "evidence_section": "Sequencing platforms and alignments section"
+    },
+    {
+      "question_id": "bio_004",
+      "difficulty": "easy",
+      "question": "What is the dominant type of nucleotide misincorporation observed in ancient Neandertal DNA sequences?",
+      "expected_topic": "ancient DNA damage",
+      "answer": "C to T transitions (and complementary G to A transitions), caused by deamination of cytosine residues.",
+      "evidence_section": "Sequencing platforms and alignments section"
+    },
+    {
+      "question_id": "bio_005",
+      "difficulty": "medium",
+      "question": "What method did the researchers use to estimate the percentage of modern human mtDNA contamination in the Neandertal samples?",
+      "expected_topic": "contamination estimation",
+      "answer": "They used primer extension capture with six biotinylated primers targeting informative differences between human and Neandertal mtDNA, followed by sequencing on the GS FLX platform.",
+      "evidence_section": "Sequencing library construction section"
+    },
+    {
+      "question_id": "bio_006",
+      "difficulty": "medium",
+      "question": "According to the paper's estimate of average DNA divergence, approximately how many years ago did Neandertal and modern human autosomal DNA sequences diverge?",
+      "expected_topic": "genetic divergence",
+      "answer": "A point estimate of about 825,000 years, based on autosomal divergence of 12.7% of the lineage to the human-chimpanzee common ancestor and an assumed human-chimpanzee divergence of 6.5 million years.",
+      "evidence_section": "Average DNA divergence between Neandertals and humans section"
+    },
+    {
+      "question_id": "bio_007",
+      "difficulty": "medium",
+      "question": "What statistic did the researchers use to test whether Neandertals are more closely related to non-Africans than to Africans?",
+      "expected_topic": "population divergence analysis",
+      "answer": "The D statistic, D(H1, H2, Neandertal, chimpanzee), which measures the difference in the percentage of Neandertal matches to two present-day humans at sites where the Neandertal does not match the chimpanzee.",
+      "evidence_section": "Neandertals are closer to non-Africans than to Africans section"
+    },
+    {
+      "question_id": "bio_008",
+      "difficulty": "medium",
+      "question": "What percentage range of the genome of present-day non-Africans is estimated to be derived from Neandertals?",
+      "expected_topic": "Neandertal ancestry proportion",
+      "answer": "Between 1% and 4% of the genome of present-day non-Africans.",
+      "evidence_section": "The extent of Neandertal ancestry section"
+    },
+    {
+      "question_id": "bio_009",
+      "difficulty": "hard",
+      "question": "Based on the paper's gene flow analysis, why do the authors conclude that gene flow occurred from Neandertals into modern humans rather than the reverse, and how does this relate to the timing of the mixture relative to Eurasian population divergence?",
+      "expected_topic": "gene flow direction",
+      "answer": "By comparing the ratio D(P, San, Q, chimpanzee)/D(P, Yoruba, Q, chimpanzee) for non-African pairs P and Q, they found the empirical ratio using Neandertal data (1.00-1.03) was significantly smaller than expected under modern-human-to-Neandertal gene flow (1.47-1.68), indicating gene flow was essentially unidirectional from Neandertals into modern humans. Because Neandertals are equally related to Europeans, East Asians, and Papuans, the gene flow most likely occurred before the divergence of these Eurasian groups, likely via mixing in the Middle East before expansion into Eurasia.",
+      "evidence_section": "Direction of gene flow section; Implications for modern human origins section"
+    },
+    {
+      "question_id": "bio_010",
+      "difficulty": "hard",
+      "question": "What alternative explanation, other than gene flow from Neandertals into ancestors of non-Africans, do the authors acknowledge could account for the observed pattern of Neandertals being genetically closer to non-Africans than Africans?",
+      "expected_topic": "alternative evolutionary scenarios",
+      "answer": "Ancient population substructure within Africa: if there was incomplete genetic homogenization after Neandertal divergence between the populations that became ancestors of non-Africans and Africans, non-Africans could appear more closely related to Neandertals without actual interbreeding, a scenario also compatible with prior genetic and paleontological suggestions of old African substructure.",
+      "evidence_section": "Conclusion/final discussion section; Fig. 6 scenario 4"
+    }
+  ]
+}

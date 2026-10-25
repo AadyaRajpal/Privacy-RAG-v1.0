@@ -1,0 +1,86 @@
+Agent_Lightning_v1_0.pdf
+{
+  "paper": "Agent_Lightning_v1_0.pdf",
+  "questions": [
+    {
+      "question_id": "ai_001",
+      "difficulty": "easy",
+      "question": "Approximately how many lines of code is Agent Lightning v1.0 implemented in?",
+      "expected_topic": "framework implementation size",
+      "answer": "Approximately 3,500 lines of code.",
+      "evidence_section": "Abstract / Section 3 System Design"
+    },
+    {
+      "question_id": "ai_002",
+      "difficulty": "easy",
+      "question": "What agent harness is used for the coding agent experiments?",
+      "expected_topic": "coding agent harness",
+      "answer": "mini-SWE-agent is used as the agent harness for interacting with repository environments, executing commands, and producing code changes.",
+      "evidence_section": "Section 4.3 Coding Agent"
+    },
+    {
+      "question_id": "ai_003",
+      "difficulty": "easy",
+      "question": "What improvement does RL training achieve on Qwen3.5-9B for SWE-bench Verified?",
+      "expected_topic": "coding agent results",
+      "answer": "RL improves Qwen3.5-9B on SWE-bench Verified from 41.8% to 56.4%, an absolute 14.6% gain.",
+      "evidence_section": "Abstract / Section 4.3.3 Training Dynamics"
+    },
+    {
+      "question_id": "ai_004",
+      "difficulty": "easy",
+      "question": "What are the three main components of the Agent Lightning v1.0 architecture?",
+      "expected_topic": "system architecture",
+      "answer": "The API Gateway, the Rollout Controller, and the Customized Trainer.",
+      "evidence_section": "Section 3 System Design"
+    },
+    {
+      "question_id": "ai_005",
+      "difficulty": "medium",
+      "question": "Why can two consecutive LLM calls not always be safely merged in harnessed agentic RL, even when the underlying text is unchanged?",
+      "expected_topic": "retokenization challenge",
+      "answer": "Because after retokenization, the token IDs of an earlier response inside the next prompt can differ from the tokens originally sampled by the model (due to chat-template non-compositionality, decode-retokenize drift, or inference-time output transformation), breaking token-level prefix continuity even though the text is identical.",
+      "evidence_section": "Section 2.1 Retokenization and Sample Merging"
+    },
+    {
+      "question_id": "ai_006",
+      "difficulty": "medium",
+      "question": "Why do the authors argue that advantage calculation should be performed at the rollout level rather than the sample level?",
+      "expected_topic": "advantage calculation design choice",
+      "answer": "Because retokenization, subagent spawning, and context summarization are incidental harness operations that can split one rollout into multiple samples; allowing sample count to affect the baseline would let these incidental factors change advantage assignment, so rollout-level advantage keeps the baseline tied to the underlying rollout rather than the number of samples it happens to produce.",
+      "evidence_section": "Section 2.2 Advantage Calculation"
+    },
+    {
+      "question_id": "ai_007",
+      "difficulty": "medium",
+      "question": "What is 'collocated async RL' and how does it differ from standard asynchronous RL?",
+      "expected_topic": "collocated async RL design",
+      "answer": "In collocated async RL, rollout and weight update share the same pool of GPUs; once enough rollout data is collected, the update step begins while the API Gateway pauses new requests until rollout resumes, making the switch invisible to the harness. This differs from standard async RL (as in AReaL), which splits rollout and update onto two separate GPU pools, requiring more total GPUs and separate queue management.",
+      "evidence_section": "Section 3.1 Collocated Async RL"
+    },
+    {
+      "question_id": "ai_008",
+      "difficulty": "medium",
+      "question": "What data quality issues did the authors identify in the raw SWE-smith dataset before filtering?",
+      "expected_topic": "dataset preprocessing issues",
+      "answer": "Among 59,136 records, 18,033 have an empty problem statement, 1,265 records have a missing problem branch in the provided Docker image, and some tasks require very large test suites (e.g., python-jsonschema requires executing more than 7,000 tests), consuming substantial CPU and memory.",
+      "evidence_section": "Section 4.3.1 Dataset Preprocessing and Filtering"
+    },
+    {
+      "question_id": "ai_009",
+      "difficulty": "hard",
+      "question": "Why does the 'Rollout-level Advantage + Rollout-level Norm' setting outperform the 'Rollout-level Advantage' only setting in the coding-agent experiments, based on the entropy and validation reward trends?",
+      "expected_topic": "loss normalization and training stability",
+      "answer": "Adding rollout-level token-mean loss normalization on top of the rollout-level advantage fix controls the entropy increase introduced by the corrected advantages, keeping policy entropy more stable over training compared to the variant with only the advantage fix; this stability corresponds to a higher observed validation reward (38.2% at step 128) versus 33.1% with only the rollout-advantage fix and 35.0% for the sample-level baseline, suggesting that loss normalization prevents disproportionate weighting of rollouts with more samples that could otherwise destabilize training.",
+      "evidence_section": "Section 4.3.3 Training Dynamics"
+    },
+    {
+      "question_id": "ai_010",
+      "difficulty": "hard",
+      "question": "How does the paper's formulation of harnessed agentic RL as a POMDP differ from traditional agentic RL in terms of latent state and model input, and what practical consequence does this have for sample construction?",
+      "expected_topic": "POMDP formulation comparison",
+      "answer": "In traditional agentic RL, the latent state is primarily the environment state and the model observes one continuously extended token history, so each rollout naturally maps to one linear training sample. In harnessed agentic RL, the latent state includes both harness state and environment state, and the policy only observes per-call prompts constructed independently by the harness for each model call; there is no assumed token-level continuity between calls. This means a rollout is exposed only as a sequence of request-response pairs, and assembling these into training samples becomes a nontrivial modeling problem, producing a dynamic (rather than fixed one-to-one) number of training samples per rollout.",
+      "evidence_section": "Section 2 Challenges"
+    }
+  ]
+}

@@ -19,6 +19,7 @@ from app.ingestion.parsers import (
     JsonParser,
     MarkdownParser,
     Parser,
+    PdfParser,
     PlainTextParser,
     get_parser,
 )
@@ -114,6 +115,47 @@ def test_csv_batches_50_rows_per_chunk(tmp_path):
     assert "rows 1-50" in chunks[0].content
     assert "rows 51-55" in chunks[1].content
     assert "id: 3 | name: item-3" in chunks[0].content
+
+
+# ── PDF ──────────────────────────────────────────────────────────────────────
+
+def test_pdf_parser_strips_nul_bytes_from_page_text(monkeypatch, tmp_path):
+    """Regression: PyMuPDF can emit NUL (0x00) glyphs from figures/equations;
+    PostgreSQL rejects 0x00 in UTF-8 text on INSERT, so the parser must strip
+    them at extraction while preserving all other text and the hash invariant."""
+    import sys
+    import types
+
+    dirty_paragraph = (
+        "Figure 1\x00 shows orbi\x0000tal arcs across the BeiDou "
+        "constellation and inter-satellite link measurements."
+    )
+    clean_paragraph = dirty_paragraph.replace("\x00", "")
+
+    class _FakePage:
+        def get_text(self, kind):
+            assert kind == "text"
+            return f"{dirty_paragraph}\n\nSecond paragraph also long enough to chunk.\n"
+
+    class _FakeDocument(list):
+        def close(self):
+            return None
+
+    fake_fitz = types.ModuleType("fitz")
+    fake_fitz.open = lambda path: _FakeDocument([_FakePage()])
+    monkeypatch.setitem(sys.modules, "fitz", fake_fitz)
+
+    pdf = tmp_path / "nul.pdf"
+    pdf.write_bytes(b"%PDF-fake")  # never read — fitz.open is mocked
+
+    chunks = PdfParser().parse(str(pdf))
+    assert chunks  # both paragraphs exceed the 20-char minimum
+    joined = "".join(c.content for c in chunks)
+    assert "\x00" not in joined
+    assert clean_paragraph in joined  # non-NUL text survives verbatim
+    assert "Second paragraph also long enough to chunk." in joined
+    for chunk in chunks:
+        assert chunk.content_hash == sha256(chunk.content)
 
 
 # ── Code ─────────────────────────────────────────────────────────────────────

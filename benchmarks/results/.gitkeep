@@ -1,0 +1,4 @@
+# Benchmark results directory
+# Each run creates a subdirectory: benchmarks/results/<run_id>/
+# Raw results, summaries, and figures are stored here
+# This directory is git-ignored - results are never committed

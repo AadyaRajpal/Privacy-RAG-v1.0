@@ -1,0 +1,59 @@
+﻿/app/data/corpus/AI/(10) Automatic code generation using star coder _ LinkedIn.pdf|fb78a7f6-a635-494c-8ad1-e1bfb0ec4141|96e19a4df660e91bbeb6379f302858cfb94ef649476f23db7f4b3f6be1342b03|4|4|0
+/app/data/corpus/AI/(10) Chat with PDFs using Generative AI Part 1 using Hugging face Model with Postgres as Vector DB_paert 1 _.pdf|58862890-5b3f-451b-b61d-91fc98becc2b|1386c6cb8ca5b13b71b0c343c44466ba6f9b3b340f0e28ec53c8c6d5f73381c4|6|6|0
+/app/data/corpus/AI/(10) Chat with PDFs using Generative AI Part 2 using gpt4all Model with FAISS as Vector DB _  part2 LinkedI.pdf|86debad7-5898-4f73-8e2f-8fa212cd2770|d7df7ff303ef2acef60c88a55c44d6f61b3db1a661dff05b582ee862f2dec733|6|6|0
+/app/data/corpus/AI/(10) Chat with PDFs using Generative AI Part 4 . Using Llama-2 Model with FAISS as Vector DB part 4 and cha.pdf|e33a56c0-8741-474a-a917-8c4c51118536|7160f18e4c9cd78df45d9c26beaeb85c177f68959cf04a499eaac182338cc142|4|4|0
+/app/data/corpus/AI/(10) Chat with PDFs using Generative AI Part 8 using gpt4all Model with FAISS as Vector DB and Strea.pdf|8baac7fd-3695-4709-b6d9-babee4f699c7|55adcba9acd28c5733a698e34a6d98dd1aa49222ee72747d66a4282ec083c433|5|5|0
+/app/data/corpus/AI/(10) Generative AI Part 10 Text to sql using Langchain ,OpenAI and Llama Index _ LinkedIn.pdf|f3d38a08-69ee-48df-95d1-8c1f4c9c5095|187a1d34c88ac6a5ab4c66e6708669f15b35f96cc6c4500a6ce84bf6ebd946ea|7|7|0
+/app/data/corpus/AI/(10) Generative AI Part 3. Incremental Vector Storage in FAISS as Vector DB _ LinkedIn.pdf|9d1613ee-db92-4bfc-b143-8f4d2f63b930|f81985636fba7c69ef9f30be6c7656683310f6732762e7ad97630c577f738dd5|4|4|0
+/app/data/corpus/AI/(10) Generative AI Part 5. Converting text to image using Opensource stable-diffusion Hugging face m.pdf|afd8c156-a072-4ee7-a717-20c59df87451|c53b97e1b1c846b55ff41e8211ea6bd5ed67fbadde9a0557e05ea6e7b8a259d5|2|2|0
+/app/data/corpus/AI/(10) Generative AI Part 6. Opensource Text summarization (no-code approach) _ LinkedIn.pdf|426259fb-a831-42bd-926b-2206f1eecf41|964d0e379a18bd46e5cb96d5ea173bbe92a732930da03e85457b336986e697fb|7|7|0
+/app/data/corpus/AI/(10) Generative AI Part 7. Milvus vector DB and Image Similarity search _ LinkedIn.pdf|673a8de5-42af-4bbe-a125-0498856ca776|0a3358e5f7ac1a6a460e1582276a0b0d732514f368a3392e66f0370111b9c3ee|7|7|0
+/app/data/corpus/AI/(10) Generative AI Part 9 Text summarization using Salesforce xgen-7b-8k model and Gradio _ LinkedIn.pdf|d09f71aa-8e36-4153-b9c5-44d76d880c03|f81c779ee211bdc3350472d3b4744d2d655fa8d431911df747a0d2534c697022|4|4|0
+/app/data/corpus/AI/(10) Sentiment Analysis using Aurora Postgres and AWS Comprehend _ LinkedIn.pdf|9549447e-e70f-4eb4-b572-ae9c76fc83a0|7c7f410ce49c41d2d0eb1bbb5dd6be20772a4afe7f5b253e730bca029fe08580|5|5|0
+/app/data/corpus/AI/131 trading strategies.pdf|519dd517-d4f5-4e79-88be-312fa25e3ec7|2e3e25d4ad5aaa56190de1901a94c9e6a358f5b07574dee6fdc03a512decb63a|71|71|1
+/app/data/corpus/AI/169 Million Rows Later_ We Realized We Were Solving the Wrong Problem _ by The Latency Gambler _ Feb, 2026 _ Medium.pdf|0d4bc98f-c669-4229-b296-f3782dca74d4|f8d7d3b97b50cd40c6c89e23be11198f24872450a08395c9aa77b2f85b0aceb6|18|18|0
+/app/data/corpus/AI/1740574727050.pdf|b95998cf-2728-4b42-bd9e-52033d126d72|bdad3446cf0d6d266a4c9869d44fef64b5e001ca231d4aab1b8de7dc76bba669|33|33|0
+/app/data/corpus/AI/1-s2.0-S2046043024000716-main.pdf|2df10272-5885-4d59-9005-bbdb0a4d00c0|459e04cad9cf8cf413c34ffa75b25826c1a63621ed66224ef81856a27473c06f|90|90|0
+/app/data/corpus/AI/1-s2.0-S2667241323000137-main.pdf|50a3fb3c-fbc7-454c-87aa-d025ac16de4d|25b3a491c1078c29dbadaad41281c7a2fca4df26494d3030358e948998319aee|124|124|0
+/app/data/corpus/AI/2024-Using_artificial_intelligence_to_implement_the_UN_sustainable_development__Int._Journal_of_Sustainable_Development_and_World_Ecology.pdf|ac3182a7-6d3d-4e7c-8710-72a5f9593be7|6c101acd4b1303a66bbddf106873f5939c197b6ee1b2287aaa9ed81f8d2543bd|70|70|0
+/app/data/corpus/AI/2026-top-tech-trends.pdf|a8fdd982-a7d5-4350-beda-2c0c2f42525f|c0c5931193745cd5e4eb99582a12cffde63b16ba0eb4d70802dc77b3201187a9|29|29|0
+/app/data/corpus/AI/2103.10730v2 (1).MuRIL- Multilingual Representations for Indian Languages.pdf|32ac8358-aa33-4d74-baba-34bc82add081|50145b51493cb24a102a4054e30e821a081af3efdf25a613542a46281a9f51cc|23|23|0
+/app/data/corpus/AI/2506.13772v1.MobiEdit- Resource-efficient Knowledge Editing for Personalized On-device LLMs.pdf|40c1ed92-11d4-419b-9d5c-1f15f85f8cc6|a429eaa79d90561de28033896929e048e2b21a889d172884d2453d28730c67f6|35|35|3
+/app/data/corpus/AI/2APL A Practical Agent Programming Language.pdf|94b0c58b-54f8-4679-9ae4-6172bd334440|052112b7df2555b5dc5782f23d177802b1f55704a3126dd5d98ad38794aa06ce|122|122|0
+/app/data/corpus/AI/3351556.3351558.pdf|199d0aa5-78c0-4836-8259-4af92fadec5e|a4a3d2e42c4989da8b4370e3f1b7cc1770a30907565a9c95e2df16afaa4e209d|36|36|0
+/app/data/corpus/AI/361 - 3 Zdanowicz Article Trade Based Money Laundering. and terrorist financingpdf.pdf|da130ff0-33ad-40f4-b92f-4d29c3357a21|27c2270200db03a79d1e49a350c2b1bf2f2a6ef8234a93b3270a9b4aff44cf1f|99|99|0
+/app/data/corpus/AI/3A Survey on Federated Unlearning Challenges, Methods, and Future Directions.pdf|8d64a547-5d6e-47a3-a842-04139936320c|49128bb468985b61f6019c1ca92c8b1d746576ae417dcdad43b4f8cb7afaa16a|132|132|0
+/app/data/corpus/AI/3D Brain and Heart Volume Generative Models- A Survey.05952.pdf|4b584070-ec04-46cb-bc4e-6e099375f472|09c285bd6ae1477cc848c11222f1892febf8282d257bbae7ec6029701a7db4e9|136|136|0
+/app/data/corpus/AI/3D Human Pose Estimation using Mediapipe _ by Rakesh Paul _ Feb, 2024 _ Medium.pdf|d1f8a8fd-d742-4405-907f-9418c9621f2e|a4fa5b90fd9c99a7171680868ebb2649d1419fdbaf51f37086a57962639e97e0|9|9|0
+/app/data/corpus/AI/3gpp.org-UE Data Collection Reporting and Exposure.pdf|e293f435-f0c5-491f-a9ba-adb089546427|628076518105cbed573706bfd99c3f2b9cf6e1eaa653fbbcf301caba1ff8a232|7|7|0
+/app/data/corpus/AI/41d96773fdd74c4e8fb8240eea3bdec8 - Unknown.pdf|5c567adc-674b-436a-8aa6-d7aebdb34c6d|ec103b1a439f22ab0c1b5cbe14b92b5547325f23456341952b94ffb010f9f37a|194|194|0
+/app/data/corpus/AI/4 ChatGPT Use Cases That Will Change How You Work as a Data Scientist! _ Level Up Coding copy.pdf|50f80edf-fdb6-4d01-8e1a-4d594e2a2eb6|6cc33d417dae0feeaf55b3e6221f3bb99ee273de2017ac9f899a4c422e6dd54e|17|17|0
+/app/data/corpus/AI/4 ChatGPT Use Cases That Will Change How You Work as a Data Scientist! _ Level Up Coding.pdf|ce56c8f6-1a33-42cd-994b-fd8358b91501|6cc33d417dae0feeaf55b3e6221f3bb99ee273de2017ac9f899a4c422e6dd54e|17|17|0
+/app/data/corpus/AI/5 HPC OPTIMIZATION TECHNIQUES.pdf|eb6680d0-f885-487f-9555-f4467aed6621|ca74a847fdff96b0244f6f01b85f23b91f9c2c641e6ec2ad7e8e499b8aafee88|15|15|0
+/app/data/corpus/AI/5 Most Promising AI Visual Inspection Applications Transforming Industries _ by Ombrulla _ Feb, 2024 _ Medium.pdf|f4dd760f-08fb-44e4-afe2-978d567daaa8|e4d08c3a3d3f1dac7a7a568a6d82c80874b4886e84f6bd0fad02b31fc16dbf68|9|9|0
+/app/data/corpus/AI/A Comparative Study of Machine Unlearning Techniques for Image and Text Classification Models.pdf|6d6d061d-b768-4f07-a075-b46fdb2a3f17|b808aa85f97f04279ce9745caa822113746c879d6a7f23120a5678c94d42f926|27|27|0
+/app/data/corpus/AI/A Comparative Study on the Performance of the Top DBMS Systems.pdf|c5f1b231-2377-4ffe-8ce7-83b333973964|30c65ec95342c619e3a474dee276d091211cd02e3d79a853fab09277c2f5340b|90|90|0
+/app/data/corpus/AI/A Complete Guide to Quantum Data Encoding. _ by Aadish Parate _ Medium.pdf|e3266061-9ee6-41e1-b539-26f6882e31f1|a600984fe641464c49d19e8280c7d3b7194b539d331b37eaaf8a4a776ce65c1f|17|17|0
+/app/data/corpus/AI/A Comprehensive Overview of Large Language Models (LLMs) for Cyber Defences Opportunities and Directions.pdf|4e864cd0-d61d-457c-bee4-3db48d2396fa|601ca364b55bda97c4d77952b87cde98425b3e81aa108620de5dcb899132cc54|101|101|0
+/app/data/corpus/AI/A Comprehensive Review of Gen AI  Agents- Applications and Frameworks in  Finance, Investments and Risk Domains.pdf|398e08ab-0138-4016-a558-4b3f82f6a12f|dff2c83542a47fc0d527ead05d68f4d7d818bbbbeac7403b21774a8e845303fa|252|252|0
+/app/data/corpus/AI/A comprehensive strategy for identifying plagiarism in academic  submissions.pdf|10be875b-4275-42d4-ba3e-7a6cefc8e552|81adeb90d10eec2ec3a6b48658a7c474e6093247318ccb5d98201606e7e53185|62|62|0
+/app/data/corpus/AI/--Applications+of+Deep+Learning+in+Traffic+Management+A+Review.pdf|b03d774f-69c7-4a02-b1e0-5c1b42233891|f80eed4f6c0bbb8e963e380b1956cecc3d4de37dfb060e55f57bc9eed42cc635|49|49|0
+/app/data/corpus/AI/-Astute RAG- Overcoming Imperfect  Retrieval Augmentation and Knowledge  Conflicts for Large Language Models.pdf|28585865-6bc6-41aa-9fa8-ad3c1b41cf94|ee859b4ab06855ed125972f1f64dbc58021bcd3373745fa89adb3892085bf876|47|47|0
+/app/data/corpus/AI/Survey on Detection of LLMs-Generated Content.pdf|d57edf66-fa6a-467e-86b2-0fc3e3c20adc|ab471a9cd45ffdf034fc8e119df23265119ee25dd6b88ff343029eee326a2ac0|78|78|0
+/app/data/corpus/Bio/Adamson - Food in Medieval Times (Greenwood, 2004).pdf|2c205057-bf07-46f7-8e17-6b7a21405ec8|ad6378c3838d5984e8ac42ed7534503c358c4972085a76f74eae2663b4312153|675|675|0
+/app/data/corpus/planetary/110-Application of Space-Based Orientation Observation in Orbit Determination of BeiDou Satellites.pdf|7eb31539-5ded-4b7d-874b-cbfc503d16c4|4ee2120a79350fd078bb39c6a251c430aa5013ae985ae2666b4030ef6b1b94dd|49|49|0
+/app/data/corpus/research/Adaptive Evolution within Gut Microbiomes of healthy people.pdf|a4ce7730-73f8-4d32-889b-bb0463569d19|0711df4bdf00847d30e5eea2d76c9d8b8cad14c0fb79e0e2244273ac89bb2327|105|105|3
+/app/data/corpus/research/A Draft Sequence of the Neandertal Genome.pdf|0568c5f3-0f7b-46df-b245-8f7d00e8e841|029cbba3c1808f8fb6996868fc9840eb1fcda6082b0d7ff0ca9bd18e6933b973|90|90|4
+/app/data/corpus/research/Agent Lightning v1.0.pdf|4d04fc17-70ed-4fdd-b073-8aac0badbc24|e6ff9c9ba6fcd096a4ed629570742527fade34e790aac7164742825a1375fc3e|56|56|3
+/app/data/corpus/research/All biology is computational biology.pdf|a3b05243-3a8f-4380-b7af-394e8062b889|15da751dbe5c982014b581c3cfbe10bf171c686f3a87d10b2747f7a001bea489|11|11|0
+/app/data/corpus/research/A Unified Approach to Interpreting Model.pdf|00104849-7513-4eef-8773-b27a52fa1404|01c7aa8f7d9edcf0cd185bf02e82363f743e441fcaf05b99e6054bfb470bf8ae|33|33|1
+/app/data/corpus/research/Concerning an Heuristic Point of View Toward.pdf|254248cf-6cad-4555-a981-60ff0640a71e|09710d4e1468f91099f22909cb241e6dc3b9f46330642051bc1d5720a851e598|30|30|0
+/app/data/corpus/research/Demystifying Agent Skills.pdf|236b321c-38d4-44e4-92b5-2c9c5ca1fd25|0328fc95b928b4f5c5ca2d1f2f7bf6f8cc92399a4fc8b3a0a10b8527d87ce661|94|94|4
+/app/data/corpus/research/Formation of Giant Planets.pdf|b86b6d8c-8229-4b2a-a4db-12163883d146|3f400396e4b08f45f860c25dd5d1ee45b5a2df580aa7b4c27494e0d1ee8a4b6e|72|72|0
+/app/data/corpus/research/From LLM Inference to Agentic Workloads.pdf|baf38850-61f2-4723-a4b4-d31a08ad22e9|44cb376351841de7c03304ca21e87ef9a0a759d0cd7fe8af68abc42c1230e477|81|81|11
+/app/data/corpus/research/Growth dynamics of gut microbiota in health and disease.pdf|1e63204e-75dd-41d9-9de8-77aa4e80e158|baa875d888680d5cf33d58e2a2db548349d20e209ccdb13acad0d5134c0ac9a0|36|36|6
+/app/data/corpus/research/HARNESS CONTINUAL LEARNING.pdf|a2580209-3479-48ce-a4ed-1364a8fc63e5|ed0e60b249fefe74a4c093bbb5fdee1ed2592c1bb8b2a8be0bc17ad8c1473665|68|68|9
+/app/data/corpus/research/Moist Convective Storms on Saturn.pdf|da8a1bc3-f869-4624-ae48-a24994554747|148c917c74c22f016025712f3e95bf1c8097aadcda0ea010cda5833d61a98922|83|83|8
+/app/data/corpus/research/QUANTUM-THEORETICAL RE-INTERPRETATION.pdf|6c48c44d-2e99-4de8-9065-216b7463497f|44486ee03623f4842d51e1d844bb54dede858d2666fbde4119edb5a5e5e5ca97|89|89|1
+/app/data/corpus/research/SOCIALRL.pdf|5538d6de-0e91-4b73-9055-7e065ab14ace|5e924bfc1818d581a9b822375fba9fa9a5bd66ac80a30d0c79e89de3db519ec2|92|92|2
+/app/data/corpus/research/TERRESTRIAL PLANET FORMATION AT HOME AND ABROAD.pdf|afaa3f50-0507-47fc-b4b0-81ed5410330c|082c85db978ff5389958d23ef2c8d6730e66ade527fb45560f59f6e358fd5e92|131|131|0

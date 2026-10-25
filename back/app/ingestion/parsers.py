@@ -193,10 +193,8 @@ class PlainTextParser(Parser):
 
 
 # ── 3. PDF — page-level, then paragraph by blank line ───────────────────────
-
 class PdfParser(Parser):
-    """pdfminer.six text extraction; paragraphs are separated by blank
-    lines within a page. Scanned/encrypted PDFs yield ``[]`` gracefully."""
+    """PyMuPDF PDF text extraction with page-level chunk metadata."""
 
     @property
     def supported_extensions(self) -> list[str]:
@@ -204,32 +202,52 @@ class PdfParser(Parser):
 
     def parse(self, file_path: str) -> list[Chunk]:
         try:
-            from pdfminer.high_level import extract_pages
-            from pdfminer.layout import LTTextBox
+            import fitz
         except ImportError:
-            logger.warning("pdfminer not installed — skipping %s", file_path)
+            logger.warning("PyMuPDF not installed — skipping %s", file_path)
             return []
 
         chunks: list[Chunk] = []
+
         try:
-            for page_num, page in enumerate(extract_pages(file_path)):
-                page_text = "".join(
-                    el.get_text() for el in page if isinstance(el, LTTextBox)
-                )
+            document = fitz.open(file_path)
+
+            for page_num, page in enumerate(document):
+                # PyMuPDF can emit NUL (0x00) from figure/equation glyphs;
+                # PostgreSQL rejects 0x00 in UTF-8 text, so strip at extraction
+                # to keep content_hash aligned with the stored content.
+                page_text = page.get_text("text").replace("\x00", "")
+
+                if not page_text or not page_text.strip():
+                    continue
+
                 paragraphs = [
-                    p.strip() for p in re.split(r"\n\s*\n", page_text) if p.strip()
+                    p.strip()
+                    for p in re.split(r"\n\s*\n", page_text)
+                    if p.strip()
                 ]
+
+                # Some PDFs do not preserve paragraph breaks.
+                # Fall back to the complete page text in that case.
+                if not paragraphs:
+                    paragraphs = [page_text.strip()]
+
+                meta = {"page": page_num + 1}
+
                 for para in paragraphs:
                     if len(para) < 20:
-                        continue  # headers/footers/page numbers
-                    meta = {"page": page_num + 1}
+                        continue
+
                     if len(para.split()) > 300:
-                        for sub in self._split_by_size(para, target_words=200):
+                        for sub in self._split_by_size(
+                            para,
+                            target_words=200,
+                        ):
                             chunks.append(
                                 Chunk(
                                     content=sub,
                                     chunk_index=len(chunks),
-                                    metadata=meta,
+                                    metadata=meta.copy(),
                                     content_hash=self._hash(sub),
                                 )
                             )
@@ -238,16 +256,22 @@ class PdfParser(Parser):
                             Chunk(
                                 content=para,
                                 chunk_index=len(chunks),
-                                metadata=meta,
+                                metadata=meta.copy(),
                                 content_hash=self._hash(para),
                             )
                         )
-        except Exception as exc:  # corrupt/encrypted/scanned PDF
-            logger.warning("pdf_parse_failed file=%s error=%s", file_path, str(exc)[:100])
+
+            document.close()
+
+        except Exception as exc:
+            logger.warning(
+                "pdf_parse_failed file=%s error=%s",
+                file_path,
+                str(exc)[:100],
+            )
             return []
-        return chunks
 
-
+        return chunks        
 # ── 4. HTML — tag-aware, noise removed ───────────────────────────────────────
 
 class HtmlParser(Parser):

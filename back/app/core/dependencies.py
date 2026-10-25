@@ -97,7 +97,16 @@ async def get_db_context(
 async def get_db_context_or_service(
     current_user: AuthenticatedUser = Depends(get_current_user_or_service),
 ) -> AsyncGenerator[DBContext, None]:
-    """Same transaction semantics for service-token-accepting routes."""
+    """Same transaction semantics for service-token-accepting routes.
+
+    Unlike :func:`get_db_context`, this dependency is used only by the
+    ``/api/v1/ingest`` batch route, whose handler delegates all writes to
+    short-lived per-file sessions (see ``ingest_project``). The request
+    session therefore performs no further work after provisioning the user
+    row, so it is committed here — BEFORE the potentially minutes-long batch —
+    to release the pooled connection instead of holding it idle-in-transaction
+    for the whole request.
+    """
     factory = get_session_factory()
     async with factory() as session:
         try:
@@ -106,6 +115,12 @@ async def get_db_context_or_service(
             if not current_user.is_service_account:
                 await repo.ensure_user(current_user.user_id, current_user.email)
                 await session.flush()  # Make user visible for FK checks
+            # Release the pooled connection before the ingest batch runs. The
+            # handler uses per-file sessions for writes, so nothing further
+            # touches this session; committing now avoids holding a connection
+            # idle-in-transaction across multi-minute embedding. A later commit
+            # (below) is a harmless no-op if the handler wrote nothing here.
+            await session.commit()
             yield DBContext(session=session, user_id=current_user.user_id)
             await session.commit()
         except Exception:

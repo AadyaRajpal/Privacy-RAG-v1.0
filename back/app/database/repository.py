@@ -8,15 +8,17 @@ with the asyncpg driver, and use parameterised queries exclusively (NFR-3.3:
 zero raw string interpolation in SQL).
 
 Security model (NFR-2.3):
-    Every data table except ``users`` has row-level security enabled and
-    forced. Policies compare ``user_id`` against
-    ``current_setting('app.current_user_id', true)::uuid``. The FastAPI
-    dependency owned by ACCT-06 must call :meth:`Repository.apply_rls_context`
-    (which executes ``set_config(..., is_local=true)`` — the parameterised
-    equivalent of ``SET LOCAL app.current_user_id``) before any query inside
-    the request transaction. In addition, every query in this module filters
-    explicitly on ``user_id`` — defence in depth, so a missing RLS context
-    can never leak another user's rows.
+    Row-level security is NOT enabled on the live tables
+    (``relrowsecurity = false`` on ``documents``, ``chunks`` and every other
+    data table), so the database itself does not enforce user isolation.
+    Enforcement in this module is entirely SQL-side: every query filters
+    explicitly on ``user_id``, and the search queries additionally join the
+    parent ``documents`` row and match ``user_id``/``project`` on both sides
+    (``project=None`` searches all of the user's projects). The FastAPI
+    dependency may still call :meth:`Repository.apply_rls_context`
+    (``set_config('app.current_user_id', ..., is_local=true)``) as harmless
+    defence in depth, but the explicit predicates are the actual access
+    control — a missing RLS context can never leak another user's rows.
 
 TODO(integration:ACCT-06): auth middleware will call apply_rls_context() /
     SET LOCAL app.current_user_id before each transaction. Verify in VS-4 tests.
@@ -181,35 +183,108 @@ def _vector_literal(values: list[float]) -> str:
     return "[" + ",".join(f"{v:.7g}" for v in values) + "]"
 
 
-#: Hybrid search: pgvector ANN cosine + tsvector keyword, fused with RRF.
-#: All access is parameterised; the explicit user_id predicate is defence in
-#: depth on top of the RLS policy (which checks current_setting).
+#: Vector search: pgvector ANN cosine over ``chunks.embedding``.
+#: Joins the parent ``documents`` row and matches ``user_id``/``project`` on
+#: both sides. Zero-norm embeddings (``l2_norm = 0``) are excluded so failed
+#: embeddings can never be returned as results. All access is parameterised;
+#: the explicit predicates are the access control (RLS is not enabled on live
+#: tables).
+_VECTOR_SEARCH_SQL = text(
+    """
+    SELECT
+        c.chunk_id,
+        c.document_id,
+        c.content,
+        c.project,
+        ROW_NUMBER() OVER (
+            ORDER BY c.embedding <=> CAST(:query_embedding AS vector)
+        ) AS ann_rank,
+        NULL::bigint AS bm25_rank,
+        0.0::double precision AS rrf_score,
+        1.0 - (c.embedding <=> CAST(:query_embedding AS vector)) AS vector_score
+    FROM chunks c
+    JOIN documents d ON d.document_id = c.document_id
+    WHERE c.user_id = :user_id
+      AND d.user_id = :user_id
+      AND (CAST(:project AS text) IS NULL OR c.project = :project)
+      AND (CAST(:project AS text) IS NULL OR d.project = :project)
+      AND c.embedding IS NOT NULL
+      AND l2_norm(c.embedding) > 0
+    ORDER BY c.embedding <=> CAST(:query_embedding AS vector)
+    LIMIT :top_k
+    """
+)
+
+
+# ── Keyword search SQL ───────────────────────────────────────────────────
+
+_KEYWORD_SEARCH_SQL = text(
+    """
+    SELECT
+        c.chunk_id,
+        c.document_id,
+        c.content,
+        c.project,
+        NULL::bigint AS ann_rank,
+        ROW_NUMBER() OVER (
+            ORDER BY ts_rank_cd(
+                c.tsv,
+                plainto_tsquery('english', :query_text)
+            ) DESC
+        ) AS bm25_rank,
+        0.0::double precision AS rrf_score,
+        0.0::double precision AS vector_score
+    FROM chunks c
+    JOIN documents d ON d.document_id = c.document_id
+    WHERE c.user_id = :user_id
+      AND d.user_id = :user_id
+      AND (CAST(:project AS text) IS NULL OR c.project = :project)
+      AND (CAST(:project AS text) IS NULL OR d.project = :project)
+    AND c.tsv @@ plainto_tsquery('english', :query_text)
+    ORDER BY ts_rank_cd(
+        c.tsv,
+        plainto_tsquery('english', :query_text)
+    ) DESC
+    LIMIT :top_k
+    """
+)
+
+
+# ── Hybrid search ────────────────────────────────────────────────────────
+
 _HYBRID_SEARCH_SQL = text(
     """
     WITH vector_results AS (
-        SELECT chunk_id, document_id, content, project,
-               1 - (embedding <=> CAST(:query_embedding AS vector)) AS vector_score,
+        SELECT c.chunk_id, c.document_id, c.content, c.project,
+               1 - (c.embedding <=> CAST(:query_embedding AS vector)) AS vector_score,
                ROW_NUMBER() OVER (
-                   ORDER BY embedding <=> CAST(:query_embedding AS vector)
+                   ORDER BY c.embedding <=> CAST(:query_embedding AS vector)
                ) AS ann_rank
-        FROM chunks
-        WHERE user_id = :user_id
-          AND (CAST(:project AS text) IS NULL OR project = :project)
-          AND embedding IS NOT NULL
-        ORDER BY embedding <=> CAST(:query_embedding AS vector)
+        FROM chunks c
+        JOIN documents d ON d.document_id = c.document_id
+        WHERE c.user_id = :user_id
+          AND d.user_id = :user_id
+          AND (CAST(:project AS text) IS NULL OR c.project = :project)
+          AND (CAST(:project AS text) IS NULL OR d.project = :project)
+          AND c.embedding IS NOT NULL
+          AND l2_norm(c.embedding) > 0
+        ORDER BY c.embedding <=> CAST(:query_embedding AS vector)
         LIMIT 20
     ),
     keyword_results AS (
-        SELECT chunk_id, document_id, content, project,
-               ts_rank_cd(tsv, plainto_tsquery('english', :query_text)) AS bm25_score,
+        SELECT c.chunk_id, c.document_id, c.content, c.project,
+               ts_rank_cd(c.tsv, plainto_tsquery('english', :query_text)) AS bm25_score,
                ROW_NUMBER() OVER (
-                   ORDER BY ts_rank_cd(tsv, plainto_tsquery('english', :query_text)) DESC
+                   ORDER BY ts_rank_cd(c.tsv, plainto_tsquery('english', :query_text)) DESC
                ) AS bm25_rank
-        FROM chunks
-        WHERE user_id = :user_id
-          AND (CAST(:project AS text) IS NULL OR project = :project)
-          AND tsv @@ plainto_tsquery('english', :query_text)
-        ORDER BY ts_rank_cd(tsv, plainto_tsquery('english', :query_text)) DESC
+        FROM chunks c
+        JOIN documents d ON d.document_id = c.document_id
+        WHERE c.user_id = :user_id
+          AND d.user_id = :user_id
+          AND (CAST(:project AS text) IS NULL OR c.project = :project)
+          AND (CAST(:project AS text) IS NULL OR d.project = :project)
+          AND c.tsv @@ plainto_tsquery('english', :query_text)
+        ORDER BY ts_rank_cd(c.tsv, plainto_tsquery('english', :query_text)) DESC
         LIMIT 20
     ),
     rrf AS (
@@ -284,6 +359,23 @@ class Repository:
             text("SELECT set_config('app.current_user_id', :uid, true)"),
             {"uid": str(_to_uuid(uid))},
         )
+
+    async def end_read_transaction(self) -> None:
+        """End the current (read-only) transaction and release the pooled
+        connection back to the pool.
+
+        The ingestion pipeline calls this between the read-only parse phase
+        (dedup check) and the embedding phase. Without it, the connection
+        checked out for the dedup read would sit idle-in-transaction for the
+        entire — potentially minutes-long — Ollama embedding call, which is
+        what leaves it exposed to being closed by a server/proxy idle timeout.
+
+        Rolling back a read-only transaction discards nothing and returns the
+        connection to the pool; the subsequent write phase
+        (``node_embed_and_write``) opens a fresh transaction and re-applies the
+        RLS context.
+        """
+        await self.session.rollback()
 
     def _require_user(self, user_id: str | None) -> uuid_lib.UUID:
         """Resolve the effective user_id or fail fast — never fall back silently."""
@@ -744,7 +836,88 @@ class Repository:
             created_at=_iso(row.created_at),
         )
 
-    # ── Hybrid search ────────────────────────────────────────────────────────
+
+    async def search_vector(
+        self,
+        query_embedding: list[float],
+        user_id: str,
+        project: str | None,
+        top_k: int = 10,
+    ) -> list[ChunkSearchResult]:
+        """Vector-only retrieval using pgvector cosine similarity."""
+
+        uid = self._require_user(user_id)
+
+        rows = (
+            await self.session.execute(
+                _VECTOR_SEARCH_SQL,
+                {
+                    "query_embedding": _vector_literal(query_embedding),
+                    "user_id": uid,
+                    "project": project,
+                    "top_k": top_k,
+                },
+            )
+        ).mappings().all()
+
+        return [
+            ChunkSearchResult(
+                chunk_id=str(r["chunk_id"]),
+                document_id=str(r["document_id"]),
+                content=r["content"],
+                project=r["project"],
+                ann_rank=int(r["ann_rank"])
+                if r["ann_rank"] is not None
+                else None,
+                bm25_rank=None,
+                rrf_score=0.0,
+                vector_score=float(r["vector_score"]),
+            )
+            for r in rows
+        ]
+
+
+    async def search_keyword(
+        self,
+        query_text: str,
+        user_id: str,
+        project: str | None,
+        top_k: int = 10,
+    ) -> list[ChunkSearchResult]:
+        """Keyword-only retrieval using PostgreSQL tsvector search."""
+
+        uid = self._require_user(user_id)
+
+        rows = (
+            await self.session.execute(
+                _KEYWORD_SEARCH_SQL,
+                {
+                    "query_text": query_text,
+                    "user_id": uid,
+                    "project": project,
+                    "top_k": top_k,
+                },
+            )
+        ).mappings().all()
+
+        return [
+            ChunkSearchResult(
+                chunk_id=str(r["chunk_id"]),
+                document_id=str(r["document_id"]),
+                content=r["content"],
+                project=r["project"],
+                ann_rank=None,
+                bm25_rank=int(r["bm25_rank"])
+                if r["bm25_rank"] is not None
+                else None,
+                rrf_score=0.0,
+                vector_score=0.0,
+            )
+            for r in rows
+        ]
+
+
+# ── Hybrid search ────────────────────────────────────────────────────────
 
     async def search_hybrid(
         self,
@@ -762,10 +935,11 @@ class Repository:
         A single round-trip executes both signals (CTE + FULL OUTER JOIN).
         ``project=None`` searches across all of the user's projects.
 
-        RLS implications: explicit ``user_id`` predicate plus RLS policy —
-        cross-user leakage requires both layers to fail simultaneously.
+        RLS implications: RLS is not enabled on live tables; the explicit
+        ``user_id``/document predicates are the access control.
         """
         uid = self._require_user(user_id)
+
         rows = (
             await self.session.execute(
                 _HYBRID_SEARCH_SQL,
@@ -779,20 +953,28 @@ class Repository:
                 },
             )
         ).mappings().all()
+
         return [
             ChunkSearchResult(
                 chunk_id=str(r["chunk_id"]),
                 document_id=str(r["document_id"]),
                 content=r["content"],
                 project=r["project"],
-                ann_rank=r["ann_rank"],
-                bm25_rank=r["bm25_rank"],
+                ann_rank=(
+                    int(r["ann_rank"])
+                    if r["ann_rank"] is not None
+                    else None
+                ),
+                bm25_rank=(
+                    int(r["bm25_rank"])
+                    if r["bm25_rank"] is not None
+                    else None
+                ),
                 rrf_score=float(r["rrf_score"]),
                 vector_score=float(r["vector_score"]),
             )
             for r in rows
         ]
-
     # ── Eval logging ─────────────────────────────────────────────────────────
 
     async def write_eval_log(self, log_data: dict) -> str:

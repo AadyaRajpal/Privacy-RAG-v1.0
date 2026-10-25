@@ -46,3 +46,7 @@ conc_*.md
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ── Benchmark results (generated) ────────────────────────────────────────────
+benchmarks/results/*
+!benchmarks/results/.gitkeep

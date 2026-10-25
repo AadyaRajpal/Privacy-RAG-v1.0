@@ -1,0 +1,85 @@
+{
+  "paper": "Adaptive Evolution within Gut Microbiomes of healthy people.pdf",
+  "questions": [
+    {
+      "question_id": "bio_021",
+      "difficulty": "easy",
+      "question": "Which bacterial species was the focus of this study on within-microbiome evolution?",
+      "expected_topic": "study organism",
+      "answer": "Bacteroides fragilis, a prevalent commensal in the large intestine of healthy people.",
+      "evidence_section": "Abstract; Introduction, final paragraph"
+    },
+    {
+      "question_id": "bio_022",
+      "difficulty": "easy",
+      "question": "How many healthy subjects and fecal samples were used to survey intra-species diversity of B. fragilis?",
+      "expected_topic": "study cohort and sampling",
+      "answer": "12 healthy subjects (ages 22-37), all donors to the OpenBiome stool bank, with a total of 30 fecal samples studied.",
+      "evidence_section": "Results, Within-Person B. fragilis Diversity Is Consistent with a Single Colonization Event"
+    },
+    {
+      "question_id": "bio_023",
+      "difficulty": "easy",
+      "question": "How many B. fragilis isolates were whole-genome sequenced in this study?",
+      "expected_topic": "isolate sequencing",
+      "answer": "602 B. fragilis isolates cultured from the 30 fecal samples, each derived from an independent single cell in the original microbiome community.",
+      "evidence_section": "Results, Within-Person B. fragilis Diversity Is Consistent with a Single Colonization Event"
+    },
+    {
+      "question_id": "bio_024",
+      "difficulty": "easy",
+      "question": "What was the estimated molecular clock rate at which B. fragilis accumulates SNPs in the human gut?",
+      "expected_topic": "molecular clock estimation",
+      "answer": "0.9 SNPs per genome per year.",
+      "evidence_section": "Results, B. fragilis Populations Diversify for Years within Individuals, with Occasional Sweeps"
+    },
+    {
+      "question_id": "bio_025",
+      "difficulty": "medium",
+      "question": "How did the researchers distinguish de novo mutations arising within an individual from variants due to co-colonizing bacteria or homologous regions, and why was this technically challenging using metagenomics alone?",
+      "expected_topic": "methodological challenge of de novo mutation detection",
+      "answer": "One major challenge of metagenomics is discriminating de novo mutations from variants in homologous regions shared by co-colonizing bacteria (e.g., multiple-strain colonization or closely related species with shared mobile elements), and it is difficult to resolve phylogenetic relationships between de novo SNPs using metagenomics-based approaches alone. The authors circumvented this by using culture-based whole-genome sequencing, which enables precise measurement of mutational distances between coexisting genotypes and phylogenetic inference.",
+      "evidence_section": "Introduction, paragraph on technical challenges"
+    },
+    {
+      "question_id": "bio_026",
+      "difficulty": "medium",
+      "question": "What evidence supported the conclusion that lineage L08 exhibited hypermutation, and what statistical test confirmed this?",
+      "expected_topic": "hypermutation detection in lineage L08",
+      "answer": "L08 was an outlier with an estimated tMRCA of 43 years. Examination of the mutation types showed the excess of mutations in L08 relative to other subjects was due solely to an increase in GC to TA transversions within one sublineage, confirmed by a chi-square test (p < 0.001). The topology of the rooted phylogeny and the lower tMRCA of non-hypermutator sublineages (9.9 SNPs/genome) suggested the hypermutation phenotype emerged within this subject.",
+      "evidence_section": "Results, B. fragilis Populations Diversify for Years within Individuals, with Occasional Sweeps; Figure 2F"
+    },
+    {
+      "question_id": "bio_027",
+      "difficulty": "medium",
+      "question": "What types of mobile elements were identified as within-lineage mobile-element differences (MEDs), and what were the estimated gain and loss rates?",
+      "expected_topic": "mobile element transfer dynamics",
+      "answer": "MEDs, defined as DNA sequences with multi-modal coverage across isolates, included putative plasmids, integrative conjugative elements (ICEs), and prophages. Using parsimony, the researchers inferred lower-bound event estimates of ~0.05 gain/genome/year and ~0.04 loss/genome/year, with genomic change estimates of ~1.3 kbp gain/genome/year and ~1.9 kbp loss/genome/year. No evidence of homologous recombination was found in these 12 lineages.",
+      "evidence_section": "Results, Detection of Mobile Element Transfer within Individual Microbiomes"
+    },
+    {
+      "question_id": "bio_028",
+      "difficulty": "medium",
+      "question": "What functional categories were represented among the 16 genes identified as undergoing parallel evolution within individuals?",
+      "expected_topic": "genes under within-person parallel evolution",
+      "answer": "The 16 genes included 6 encoding homologs of SusC or SusD (outer-membrane polysaccharide importers), 5 involved in cell-envelope biosynthesis, a dehydratase implicated in amino acid metabolism, and 4 with unclear biological roles.",
+      "evidence_section": "Results, Genes under Parallel Evolution Are Involved in Polysaccharide Utilization and Cell-Envelope Biosynthesis"
+    },
+    {
+      "question_id": "bio_029",
+      "difficulty": "hard",
+      "question": "The paper reports a discrepancy between within-person selection signatures and between-lineage (cross-population) selection signatures for the same 16 genes. What is this discrepancy, and what four scenarios do the authors propose to reconcile it?",
+      "expected_topic": "discrepancy between within-person and cross-lineage selection signatures",
+      "answer": "The 16 genes identified as under positive selection within individual people show signatures of purifying selection (dN/dS < 1, or specifically dN/dS significant via binomial test in the purifying direction) across lineages separated by thousands of years, representing tens of thousands of years of evolution (BF2755 being an exception, showing no purifying selection signal). This discrepancy suggests that adaptive mutations in B. fragilis may incur collateral fitness costs in the context of other selective forces. The authors propose four scenarios: non-constant selective forces that are (1) specific to some people or lineages, (2) recently introduced into the human population (emerging), (3) present only at particular times during colonization, or (4) coexisting within individual people (competing selective forces within individual people).",
+      "evidence_section": "Discussion, Evolutionary Dynamics within and across Human Subjects; Figure 6C-D"
+    },
+    {
+      "question_id": "bio_030",
+      "difficulty": "hard",
+      "question": "In subject 01 (lineage L01), the in vitro competition experiments and the in vivo (within-person) population dynamics gave seemingly conflicting results regarding sublineage SL1 and SL2 fitness. Explain this discrepancy as described in the paper.",
+      "expected_topic": "conflict between in vitro competition assays and in vivo sublineage coexistence",
+      "answer": "In vitro competition assays showed that MED01-2+ isolates (a prophage-like element) quickly outcompeted MED01-2- isolates regardless of sublineage background, while stable coexistence was observed only when both competing isolates were MED01-2+. However, within subject 01, SL1 and SL2 coexisted stably for years despite the fact that only 13% of SL1 isolates (compared to 100% of SL2 isolates) carried MED01-2, and the sweeping SL1 genotype outcompeted other SL1 genotypes by only 0.2%-2% fitness advantage but was not more fit than SL2. The authors state that this years-long coexistence of SL1 (including MED01-2-negative isolates) and SL2 suggests a balancing advantage for SL1 isolates not captured by the in vitro experiments, or alternatively that MED01-2 provides a much weaker fitness advantage within the actual subject than observed in vitro, reflecting the general challenge of reconstructing within-person dynamics using in vitro experiments.",
+      "evidence_section": "Results, Dense Time Series Reveals Evolutionary Dynamics and Stable Coexistence of Sublineages, final paragraphs"
+    }
+  ]
+}

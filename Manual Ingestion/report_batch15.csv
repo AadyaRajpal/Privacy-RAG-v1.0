@@ -1,0 +1,286 @@
+﻿collection,filename,status,document_id,api_chunk_count,db_chunk_count,embeddings_nonnull,zero_vectors,hash_match,duration_s,retries,errors,reason,history
+AI,(10) Automatic code generation using star coder _ LinkedIn.pdf,verified,fb78a7f6-a635-494c-8ad1-e1bfb0ec4141,,4,4,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,(10) Chat with PDFs using Generative AI Part 1 using Hugging face Model with Postgres as Vector DB_paert 1 _.pdf,verified,58862890-5b3f-451b-b61d-91fc98becc2b,,6,6,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,(10) Chat with PDFs using Generative AI Part 2 using gpt4all Model with FAISS as Vector DB _  part2 LinkedI.pdf,verified,86debad7-5898-4f73-8e2f-8fa212cd2770,,6,6,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,(10) Chat with PDFs using Generative AI Part 4 . Using Llama-2 Model with FAISS as Vector DB part 4 and cha.pdf,verified,e33a56c0-8741-474a-a917-8c4c51118536,,4,4,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,(10) Chat with PDFs using Generative AI Part 8 using gpt4all Model with FAISS as Vector DB and Strea.pdf,verified,8baac7fd-3695-4709-b6d9-babee4f699c7,,5,5,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,"(10) Generative AI Part 10 Text to sql using Langchain ,OpenAI and Llama Index _ LinkedIn.pdf",verified,f3d38a08-69ee-48df-95d1-8c1f4c9c5095,,7,7,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,(10) Generative AI Part 3. Incremental Vector Storage in FAISS as Vector DB _ LinkedIn.pdf,verified,9d1613ee-db92-4bfc-b143-8f4d2f63b930,,4,4,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,(10) Generative AI Part 5. Converting text to image using Opensource stable-diffusion Hugging face m.pdf,verified,afd8c156-a072-4ee7-a717-20c59df87451,,2,2,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,(10) Generative AI Part 6. Opensource Text summarization (no-code approach) _ LinkedIn.pdf,verified,426259fb-a831-42bd-926b-2206f1eecf41,,7,7,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,(10) Generative AI Part 7. Milvus vector DB and Image Similarity search _ LinkedIn.pdf,verified,673a8de5-42af-4bbe-a125-0498856ca776,,7,7,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,(10) Generative AI Part 9 Text summarization using Salesforce xgen-7b-8k model and Gradio _ LinkedIn.pdf,verified,d09f71aa-8e36-4153-b9c5-44d76d880c03,,4,4,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,(10) Sentiment Analysis using Aurora Postgres and AWS Comprehend _ LinkedIn.pdf,verified,9549447e-e70f-4eb4-b572-ae9c76fc83a0,,5,5,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,--Applications+of+Deep+Learning+in+Traffic+Management+A+Review.pdf,verified,b03d774f-69c7-4a02-b1e0-5c1b42233891,,49,49,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,-Astute RAG- Overcoming Imperfect  Retrieval Augmentation and Knowledge  Conflicts for Large Language Models.pdf,verified,28585865-6bc6-41aa-9fa8-ad3c1b41cf94,,47,47,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,1-s2.0-S2046043024000716-main.pdf,verified,2df10272-5885-4d59-9005-bbdb0a4d00c0,,90,90,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,1-s2.0-S2667241323000137-main.pdf,verified,50a3fb3c-fbc7-454c-87aa-d025ac16de4d,,124,124,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,131 trading strategies.pdf,verified,4f08eff8-7b97-41cb-890f-ab6ca2bc4917,,71,71,0,True,186.2,0,,db-verified (no API record this session),"2026-10-12T13:26:43+00:00 repair-ingest ok 71 chunks, new doc 4f08eff8-7b97-41cb-890f-ab6ca2bc4917, 0 zero-vectors"
+AI,"169 Million Rows Later_ We Realized We Were Solving the Wrong Problem _ by The Latency Gambler _ Feb, 2026 _ Medium.pdf",verified,0d4bc98f-c669-4229-b296-f3782dca74d4,,18,18,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,1740574727050.pdf,verified,b95998cf-2728-4b42-bd9e-52033d126d72,,33,33,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,2024-Using_artificial_intelligence_to_implement_the_UN_sustainable_development__Int._Journal_of_Sustainable_Development_and_World_Ecology.pdf,verified,ac3182a7-6d3d-4e7c-8710-72a5f9593be7,,70,70,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,2026-top-tech-trends.pdf,verified,a8fdd982-a7d5-4350-beda-2c0c2f42525f,,29,29,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,2103.10730v2 (1).MuRIL- Multilingual Representations for Indian Languages.pdf,verified,32ac8358-aa33-4d74-baba-34bc82add081,,23,23,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,2506.13772v1.MobiEdit- Resource-efficient Knowledge Editing for Personalized On-device LLMs.pdf,verified,eaeae3c8-f974-4ad0-9c4a-4c66d5b54ad2,,35,35,0,True,127.1,0,,db-verified (no API record this session),"2026-10-12T13:29:15+00:00 repair-ingest ok 35 chunks, new doc eaeae3c8-f974-4ad0-9c4a-4c66d5b54ad2, 0 zero-vectors"
+AI,2APL A Practical Agent Programming Language.pdf,verified,94b0c58b-54f8-4679-9ae4-6172bd334440,,122,122,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,3351556.3351558.pdf,verified,199d0aa5-78c0-4836-8259-4af92fadec5e,,36,36,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:07+00:00 reconcile ok db-verified (no API record this session)
+AI,361 - 3 Zdanowicz Article Trade Based Money Laundering. and terrorist financingpdf.pdf,verified,da130ff0-33ad-40f4-b92f-4d29c3357a21,,99,99,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:08+00:00 reconcile ok db-verified (no API record this session)
+AI,"3A Survey on Federated Unlearning Challenges, Methods, and Future Directions.pdf",verified,8d64a547-5d6e-47a3-a842-04139936320c,,132,132,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:08+00:00 reconcile ok db-verified (no API record this session)
+AI,3D Brain and Heart Volume Generative Models- A Survey.05952.pdf,verified,4b584070-ec04-46cb-bc4e-6e099375f472,,136,136,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:08+00:00 reconcile ok db-verified (no API record this session)
+AI,"3D Human Pose Estimation using Mediapipe _ by Rakesh Paul _ Feb, 2024 _ Medium.pdf",verified,d1f8a8fd-d742-4405-907f-9418c9621f2e,,9,9,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:08+00:00 reconcile ok db-verified (no API record this session)
+AI,3gpp.org-UE Data Collection Reporting and Exposure.pdf,verified,e293f435-f0c5-491f-a9ba-adb089546427,,7,7,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:08+00:00 reconcile ok db-verified (no API record this session)
+AI,4 ChatGPT Use Cases That Will Change How You Work as a Data Scientist! _ Level Up Coding copy.pdf,verified,50f80edf-fdb6-4d01-8e1a-4d594e2a2eb6,,17,17,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:08+00:00 reconcile ok db-verified (no API record this session)
+AI,4 ChatGPT Use Cases That Will Change How You Work as a Data Scientist! _ Level Up Coding.pdf,verified,ce56c8f6-1a33-42cd-994b-fd8358b91501,,17,17,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:08+00:00 reconcile ok db-verified (no API record this session)
+AI,41d96773fdd74c4e8fb8240eea3bdec8 - Unknown.pdf,verified,5c567adc-674b-436a-8aa6-d7aebdb34c6d,,194,194,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:08+00:00 reconcile ok db-verified (no API record this session)
+AI,5 HPC OPTIMIZATION TECHNIQUES.pdf,verified,eb6680d0-f885-487f-9555-f4467aed6621,,15,15,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:08+00:00 reconcile ok db-verified (no API record this session)
+AI,"5 Most Promising AI Visual Inspection Applications Transforming Industries _ by Ombrulla _ Feb, 2024 _ Medium.pdf",verified,f4dd760f-08fb-44e4-afe2-978d567daaa8,,9,9,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:08+00:00 reconcile ok db-verified (no API record this session)
+AI,53_Benchmarking_Large_Language models asresearch agents.pdf,verified,cb873cf6-8484-4945-afbd-97b04113f32b,,78,78,0,True,190.7,0,,db-verified (no API record this session),"2026-10-12T10:44:17+00:00 ingest ok 78 chunks, doc cb873cf6-8484-4945-afbd-97b04113f32b, 0 zero-vectors"
+AI,54_howtogeek_w_pacc62_XV0BYscZ5E8B7CFMNimXKQ.pdf,verified,adc43e7d-9279-4b0b-8886-8a7112a5de50,,1221,1221,0,True,1023.9,0,,db-verified (no API record this session),"2026-10-12T11:01:37+00:00 ingest ok 1221 chunks, doc adc43e7d-9279-4b0b-8886-8a7112a5de50, 0 zero-vectors"
+AI,5G and IPv6- Changing the Cyber-Ecosystem.pdf,verified,128110cc-78ba-4bc7-9794-4b3a7370b96d,,12,12,0,True,106.7,0,,db-verified (no API record this session),"2026-10-12T11:03:43+00:00 ingest ok 12 chunks, doc 128110cc-78ba-4bc7-9794-4b3a7370b96d, 0 zero-vectors"
+AI,7 Popular Agentic RAG System Architectures.pdf,verified,9c918b1a-d11d-4bd4-9e54-ba4ac2e05211,,10,10,0,True,57.9,0,,db-verified (no API record this session),"2026-10-12T11:04:59+00:00 ingest ok 10 chunks, doc 9c918b1a-d11d-4bd4-9e54-ba4ac2e05211, 0 zero-vectors"
+AI,90_ Accuracy for Photoplethysmography-Based Non-Invasive Blood Glucose Prediction by Deep Learning with Cohort Arrangement and Quarterly Measured HbA1c.pdf,verified,8a85c5e3-560f-47df-87f8-0e8e7e64d87a,,39,39,0,True,115.1,0,,db-verified (no API record this session),"2026-10-12T11:07:11+00:00 ingest ok 39 chunks, doc 8a85c5e3-560f-47df-87f8-0e8e7e64d87a, 0 zero-vectors"
+AI,978-3-031-33386-6.pdf,verified,21b30382-f68d-468e-bfd5-657fc79dcc5d,,441,441,0,True,479.2,0,,db-verified (no API record this session),"2026-10-12T11:17:15+00:00 ingest ok 441 chunks, doc 21b30382-f68d-468e-bfd5-657fc79dcc5d, 0 zero-vectors"
+AI,A Comparative Study of Machine Unlearning Techniques for Image and Text Classification Models.pdf,verified,6d6d061d-b768-4f07-a075-b46fdb2a3f17,,27,27,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:08+00:00 reconcile ok db-verified (no API record this session)
+AI,A Comparative Study on the Performance of the Top DBMS Systems.pdf,verified,c5f1b231-2377-4ffe-8ce7-83b333973964,,90,90,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:08+00:00 reconcile ok db-verified (no API record this session)
+AI,A Complete Guide to Quantum Data Encoding. _ by Aadish Parate _ Medium.pdf,verified,e3266061-9ee6-41e1-b539-26f6882e31f1,,17,17,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:08+00:00 reconcile ok db-verified (no API record this session)
+AI,A Comprehensive Overview of Large Language Models (LLMs) for Cyber Defences Opportunities and Directions.pdf,verified,4e864cd0-d61d-457c-bee4-3db48d2396fa,,101,101,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:08+00:00 reconcile ok db-verified (no API record this session)
+AI,"A Comprehensive Review of Gen AI  Agents- Applications and Frameworks in  Finance, Investments and Risk Domains.pdf",verified,398e08ab-0138-4016-a558-4b3f82f6a12f,,252,252,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:08+00:00 reconcile ok db-verified (no API record this session)
+AI,A Comprehensive Survey of AI-Generated Content AIGC A History of Generative AI from GAN to ChatGPT.pdf,verified,eb0313f1-b8de-402b-8947-71d11e25215c,,157,157,0,True,263.2,0,,db-verified (no API record this session),"2026-10-12T11:21:55+00:00 ingest ok 157 chunks, doc eb0313f1-b8de-402b-8947-71d11e25215c, 0 zero-vectors"
+AI,"A Comprehensive Survey of Deep Research- Systems, Methodologies, and Applications.pdf",verified,be193e3d-b60b-4fc7-bc72-41e1ca2aad0a,,256,256,0,True,346.3,0,,db-verified (no API record this session),"2026-10-12T11:27:57+00:00 ingest ok 256 chunks, doc be193e3d-b60b-4fc7-bc72-41e1ca2aad0a, 0 zero-vectors"
+AI,A Comprehensive Survey of Self-Evolving AI Agents.pdf,verified,b626dd72-8388-4eb7-b584-83c15c74e65e,,204,204,0,True,284.5,0,,db-verified (no API record this session),"2026-10-12T11:32:58+00:00 ingest ok 204 chunks, doc b626dd72-8388-4eb7-b584-83c15c74e65e, 0 zero-vectors"
+AI,"A Comprehensive Survey of Small Language Models in the Era of Large Language Models Techniques, Enhancements, Applications, Collaboration with LLMs,and Trustworthiness.pdf",verified,1b6812a4-8dee-4701-83cb-ebf89231a5bc,,286,286,0,True,404.9,0,,db-verified (no API record this session),"2026-10-12T11:40:01+00:00 ingest ok 286 chunks, doc 1b6812a4-8dee-4701-83cb-ebf89231a5bc, 0 zero-vectors"
+AI,"A Comprehensive Survey on Big Data Analytics- Characteristics, Tools and Techniques.pdf",verified,ffc8a81c-3fcd-4d72-9a31-53f53f5e1b30,,119,119,0,True,174.5,0,,db-verified (no API record this session),"2026-10-12T11:47:17+00:00 ingest ok 119 chunks, doc ffc8a81c-3fcd-4d72-9a31-53f53f5e1b30, 0 zero-vectors"
+AI,A Comprehensive Survey on Integrating Large Language Models with Knowledge-Based Methods.pdf,verified,81edfe25-c42f-440c-bc2a-895b257dd23b,,130,130,0,True,219.1,0,,db-verified (no API record this session),"2026-10-12T11:51:12+00:00 ingest ok 130 chunks, doc 81edfe25-c42f-440c-bc2a-895b257dd23b, 0 zero-vectors"
+AI,A Comprehensive Survey on Long Context  Language Modeling.pdf,verified,b2f8e72f-d0f4-4ac6-9725-8409fef36390,,379,379,0,True,507.9,0,,db-verified (no API record this session),"2026-10-12T11:59:56+00:00 ingest ok 379 chunks, doc b2f8e72f-d0f4-4ac6-9725-8409fef36390, 0 zero-vectors"
+AI,A Decision Support System for Pathology Test Result Reviews in an Emergency  Department to Support Patient Safety and Increase Efficiency.pdf,verified,f4a3ebb1-2ac7-4d57-9b76-81c7f2f200b1,,44,44,0,True,104.9,0,,db-verified (no API record this session),"2026-10-12T12:01:57+00:00 ingest ok 44 chunks, doc f4a3ebb1-2ac7-4d57-9b76-81c7f2f200b1, 0 zero-vectors"
+AI,A Deep Dive into LLM-Powered Code Review  Tools- A Comparative Analysis.pdf,verified,152c64be-0c8e-4ead-8304-2cbbb6fd7be8,,29,29,0,True,78.6,0,,db-verified (no API record this session),"2026-10-12T12:03:33+00:00 ingest ok 29 chunks, doc 152c64be-0c8e-4ead-8304-2cbbb6fd7be8, 0 zero-vectors"
+AI,A Digital Twin-based Cyber Range for SOC  Analysts.pdf,verified,7d82fcb6-6a29-4509-a4c2-c758e5193b46,,52,52,0,True,104.0,0,,db-verified (no API record this session),"2026-10-12T12:05:33+00:00 ingest ok 52 chunks, doc 7d82fcb6-6a29-4509-a4c2-c758e5193b46, 0 zero-vectors"
+AI,A Fine-Grained Analysis of the Performance and  Power Benefits of Compiler Optimizations for Embedded  Devices.pdf,verified,fd957793-a36f-4297-8ce3-0b93d7fd63f1,,21,21,0,True,84.1,0,,db-verified (no API record this session),"2026-10-12T12:07:14+00:00 ingest ok 21 chunks, doc fd957793-a36f-4297-8ce3-0b93d7fd63f1, 0 zero-vectors"
+AI,A GENETIC ALGORITHM BASED ANTI-SUBMARINE  WARFARE SIMULATOR.pdf,verified,762813e9-f40e-4fb6-9085-cf24bf40c4c4,,141,141,0,True,248.5,0,,db-verified (no API record this session),"2026-10-12T12:11:39+00:00 ingest ok 141 chunks, doc 762813e9-f40e-4fb6-9085-cf24bf40c4c4, 0 zero-vectors"
+AI,A Literature Review on Cyber Forensic and its  Analysis tools.pdf,verified,3d2d6993-18d2-45ce-9ea3-13063cc456bf,,57,57,0,True,62.5,0,,db-verified (no API record this session),"2026-10-12T12:12:58+00:00 ingest ok 57 chunks, doc 3d2d6993-18d2-45ce-9ea3-13063cc456bf, 0 zero-vectors"
+AI,A Mechanistic Understanding of Alignment Algorithms A Case Study on DPO and Toxicity.pdf,verified,c318c810-97f8-46cc-aee5-ca1eebff2a11,,51,51,0,True,103.1,0,,db-verified (no API record this session),"2026-10-12T12:14:57+00:00 ingest ok 51 chunks, doc c318c810-97f8-46cc-aee5-ca1eebff2a11, 0 zero-vectors"
+AI,A Method to identify anomalies in stock market trading based on Probabilistic Machine Learning.pdf,verified,9b4fcd8d-f29f-43df-9740-36e4f266e3d4,,33,33,0,True,103.4,0,,db-verified (no API record this session),"2026-10-12T12:18:28+00:00 ingest ok 33 chunks, doc 9b4fcd8d-f29f-43df-9740-36e4f266e3d4, 0 zero-vectors"
+AI,"A Modular, End-to-End Next-Generation Network  Testbed- Towards a Fully Automated Network  Management Platform.pdf",verified,aa5d0736-2868-44e2-b0dd-5a53f6a9bdfb,,89,89,0,True,155.5,0,,db-verified (no API record this session),"2026-10-12T12:21:21+00:00 ingest ok 89 chunks, doc aa5d0736-2868-44e2-b0dd-5a53f6a9bdfb, 0 zero-vectors"
+AI,A NWDAF Study Employing Machine Learning Models on a Simulated 5G Network Dataset.pdf,verified,21e1a10b-1933-43a8-96ec-4fe5240ca8a1,,29,29,0,True,103.2,0,,db-verified (no API record this session),"2026-10-12T12:23:21+00:00 ingest ok 29 chunks, doc 21e1a10b-1933-43a8-96ec-4fe5240ca8a1, 0 zero-vectors"
+AI,A New AI-Based Semantic Cyber Intelligence Agent.pdf,verified,b61e3ebc-7230-4543-88a9-31d0b778d5d2,,68,68,0,True,169.8,0,,db-verified (no API record this session),"2026-10-12T12:26:29+00:00 ingest ok 68 chunks, doc b61e3ebc-7230-4543-88a9-31d0b778d5d2, 0 zero-vectors"
+AI,A Quantum Key Distribution System for Mobile Platforms with Highly Indistinguishable States.pdf,verified,f5fd2969-155b-499e-b303-6131df2f8efb,,56,56,0,True,154.8,0,,db-verified (no API record this session),"2026-10-12T12:29:24+00:00 ingest ok 56 chunks, doc f5fd2969-155b-499e-b303-6131df2f8efb, 0 zero-vectors"
+AI,A Survey on Federated Learning and its Applications for Accelerating Industrial Internet of Things.pdf,verified,ff2a8ae2-c7f2-492a-ae8a-dfbc7a065358,,75,75,0,True,135.8,0,,db-verified (no API record this session),"2026-10-12T12:34:02+00:00 ingest ok 75 chunks, doc ff2a8ae2-c7f2-492a-ae8a-dfbc7a065358, 0 zero-vectors"
+AI,A Survey on Homomorphic Encryption Schemes- Theory and Implementation.pdf,verified,b7a536d5-b1e5-4138-9576-388d34448d99,,131,131,0,True,180.5,0,,db-verified (no API record this session),"2026-10-12T12:37:19+00:00 ingest ok 131 chunks, doc b7a536d5-b1e5-4138-9576-388d34448d99, 0 zero-vectors"
+AI,A Survey on Speech Deepfake Detection.pdf,verified,3da3c47c-a12b-481d-a3af-c15a446e39e3,,148,148,0,True,198.7,0,,db-verified (no API record this session),"2026-10-12T12:40:54+00:00 ingest ok 148 chunks, doc 3da3c47c-a12b-481d-a3af-c15a446e39e3, 0 zero-vectors"
+AI,"A Systematic Literature Review of Robust Federated Learning- Issues, Solutions, and Future Research Directionspdf.pdf",verified,60a46933-9d80-4631-b5a2-53ba85137fdd,,250,250,0,True,282.4,0,,db-verified (no API record this session),"2026-10-12T12:45:53+00:00 ingest ok 250 chunks, doc 60a46933-9d80-4631-b5a2-53ba85137fdd, 0 zero-vectors"
+AI,A Systematic Survey of Text Summarization- From Statistical Methods to Large Language Models.pdf,verified,9d2af500-ff38-49db-b8ff-a71417e5cf44,,145,145,0,True,199.7,0,,db-verified (no API record this session),"2026-10-12T12:49:29+00:00 ingest ok 145 chunks, doc 9d2af500-ff38-49db-b8ff-a71417e5cf44, 0 zero-vectors"
+AI,A comprehensive strategy for identifying plagiarism in academic  submissions.pdf,verified,10be875b-4275-42d4-ba3e-7a6cefc8e552,,62,62,0,True,,0,,db-verified (no API record this session),2026-10-12T10:40:08+00:00 reconcile ok db-verified (no API record this session)
+AI,A comprehensive strategy for identifying plagiarism in academic submissions.pdf,verified,eadb0925-7546-4878-9845-41e11d682c34,,62,62,0,True,127.8,0,,db-verified (no API record this session),"2026-10-12T12:53:01+00:00 ingest ok 62 chunks, doc eadb0925-7546-4878-9845-41e11d682c34, 0 zero-vectors"
+AI,"A comprehensive survey of federated transfer learning challenges, methods and applicationspdf.pdf",verified,014a6ff4-d4f9-4dba-9568-95762941df44,,221,221,0,True,281.1,1,,db-verified (no API record this session),"2026-10-12T12:57:03+00:00 ingest FAIL 1 zero-vector embeddings; backend log defects: ['{""ts"": ""2026-10-12T12:55:22.342104+00:00"", ""level"": ""ERROR"", ""msg"": ""embed_failed index=37 error=ProviderError: ollama embed failed: "", ""logger"": ""app.ingestion.pipeline""}'] || 2026-10-12T13:19:12+00:00 repair-ingest ok 221 chunks, new doc 014a6ff4-d4f9-4dba-9568-95762941df44, 0 zero-vectors"
+AI,A conceptual model to develop an advanced plagiarism checking tool based on semantic matching.pdf,verified,6c097e93-659a-4f66-880b-3ceccddc42ec,,19,19,0,True,109.9,0,,db-verified (no API record this session),"2026-10-12T13:32:02+00:00 ingest ok 19 chunks, doc 6c097e93-659a-4f66-880b-3ceccddc42ec, 0 zero-vectors"
+AI,A digital twins enabled underwater intelligent internet vehicle path planning system via reinforcement learning and edge computing.pdf,verified,3c2a17ca-6bfe-48aa-829e-779647138762,,47,47,0,True,121.9,0,,db-verified (no API record this session),"2026-10-12T13:34:21+00:00 ingest ok 47 chunks, doc 3c2a17ca-6bfe-48aa-829e-779647138762, 0 zero-vectors"
+AI,A federated learning based security for controller pilot data link communication.pdf,verified,d3db72ba-9b58-48f4-a6f1-31ff1ad522fd,,36,36,0,True,98.1,0,,db-verified (no API record this session),"2026-10-12T13:36:17+00:00 ingest ok 36 chunks, doc d3db72ba-9b58-48f4-a6f1-31ff1ad522fd, 0 zero-vectors"
+AI,A framework for data-driven digital twins of smart manufacturing systems.pdf,verified,8bcea337-8429-4d58-ba70-b98c6e50f7d7,,63,63,0,True,118.8,0,,db-verified (no API record this session),"2026-10-12T13:38:32+00:00 ingest ok 63 chunks, doc 8bcea337-8429-4d58-ba70-b98c6e50f7d7, 0 zero-vectors"
+AI,A journey of Indian languages over sentiment analysis- a systematic review.pdf,verified,175e1823-92ca-4405-a1d9-3c430d48ad2d,,112,112,0,True,160.9,0,,db-verified (no API record this session),"2026-10-12T13:41:29+00:00 ingest ok 112 chunks, doc 175e1823-92ca-4405-a1d9-3c430d48ad2d, 0 zero-vectors"
+AI,A multi-paradigm EEG dataset for studying upper limb rehabilitation exercises.pdf,verified,ab554076-7478-4049-9ab9-4b3e84280998,,41,41,0,True,94.9,0,,db-verified (no API record this session),"2026-10-12T13:46:07+00:00 ingest ok 41 chunks, doc ab554076-7478-4049-9ab9-4b3e84280998, 0 zero-vectors"
+AI,A portfolio perspective on option pricing anomalies.pdf,verified,2b534b9c-2b2a-4adf-9b84-63d468c732dc,,92,92,0,True,160.2,0,,db-verified (no API record this session),"2026-10-12T13:49:05+00:00 ingest ok 92 chunks, doc 2b534b9c-2b2a-4adf-9b84-63d468c732dc, 0 zero-vectors"
+AI,A real time non-invasive cholesterol monitoring system.pdf,verified,a98db955-448a-4ab0-b97a-dbc9b0677c9d,,36,36,0,True,71.2,0,,db-verified (no API record this session),"2026-10-12T13:50:33+00:00 ingest ok 36 chunks, doc a98db955-448a-4ab0-b97a-dbc9b0677c9d, 0 zero-vectors"
+AI,A systematic review of Green AI.pdf,verified,3deaa7f3-0b73-4edc-b9e0-d1b0b343fbc5,,90,90,0,True,158.7,0,,db-verified (no API record this session),"2026-10-12T13:53:28+00:00 ingest ok 90 chunks, doc 3deaa7f3-0b73-4edc-b9e0-d1b0b343fbc5, 0 zero-vectors"
+AI,A verified confidential computing as a service framework for privacy preservation.pdf,verified,e606398e-6bdd-48ee-b608-f5794738053a,,89,89,0,True,144.8,1,,db-verified (no API record this session),"2026-10-12T13:56:11+00:00 ingest FAIL path mismatch: /app/data/corpus/AI/A verifiedÂ confidential computingÂ as a service framework for privacy preservation.pdf || 2026-10-12T14:03:39+00:00 mark-verified ok failed -> verified: batch-8 ingest verified correct: doc e606398e, 89 chunks, 89/89 non-null embeddings, 0 zero-vectors, path/user/project/hash all match. The batch-8 STOP was a false positive from a cp1252 psql-decode bug in the verifier (non-ASCII filename); verifier fixed to UTF-8 and re-verified. No data repair was needed."
+AI,AI trust.pdf,verified,07176745-01d8-457f-a1ef-402134855327,,73,73,0,True,153.7,0,,db-verified (no API record this session),"2026-10-12T14:06:45+00:00 ingest ok 73 chunks, doc 07176745-01d8-457f-a1ef-402134855327, 0 zero-vectors"
+AI,A_Blockchain-based_Privacy-preserving_and_Access-c.pdf,verified,419d2d0f-9376-4348-a70d-c63ab042642f,,65,65,0,True,112.9,0,,db-verified (no API record this session),"2026-10-12T14:08:55+00:00 ingest ok 65 chunks, doc 419d2d0f-9376-4348-a70d-c63ab042642f, 0 zero-vectors"
+AI,"Agentic AI for research and decision making _ by Andrei Lopatenko _ Apr, 2026 _ Medium.pdf",verified,3d9f979f-3e50-4e52-8ed7-6d5a8c958556,,2,2,0,True,48.6,0,,db-verified (no API record this session),"2026-10-12T14:10:01+00:00 ingest ok 2 chunks, doc 3d9f979f-3e50-4e52-8ed7-6d5a8c958556, 0 zero-vectors"
+AI,Agentic AI in Action_ A Mathematical and Practical Deep Dive _ by Ajit Mane _ Medium.pdf,verified,c464105e-0a59-41f2-921c-c1be2a13f606,,9,9,0,True,54.4,0,,db-verified (no API record this session),"2026-10-12T14:11:12+00:00 ingest ok 9 chunks, doc c464105e-0a59-41f2-921c-c1be2a13f606, 0 zero-vectors"
+AI,Agentic AI_ Build a Tech Research Agent _ by Ida Silfverskiöld _ Level Up Coding.pdf,verified,7f2b6685-e75d-41a8-8074-d2affa3dc47c,,25,25,0,True,82.3,0,,db-verified (no API record this session),"2026-10-12T14:12:51+00:00 ingest ok 25 chunks, doc 7f2b6685-e75d-41a8-8074-d2affa3dc47c, 0 zero-vectors"
+AI,"Atlas A New Way to Explore Software, Build Analysis Toolspdf.pdf",verified,6d735925-36c6-4ce4-8540-9c390b4f82f9,,21,21,0,True,61.6,0,,db-verified (no API record this session),"2026-10-12T14:17:22+00:00 ingest ok 21 chunks, doc 6d735925-36c6-4ce4-8540-9c390b4f82f9, 0 zero-vectors"
+AI,Augmenting Computer Vision  Technology With GenAI For Industrial Applications.pdf,verified,a1cb6611-216b-4907-a650-a4692fed1713,,17,17,0,True,51.0,0,,db-verified (no API record this session),"2026-10-12T14:18:30+00:00 ingest ok 17 chunks, doc a1cb6611-216b-4907-a650-a4692fed1713, 0 zero-vectors"
+AI,Survey on Detection of LLMs-Generated Content.pdf,verified,d57edf66-fa6a-467e-86b2-0fc3e3c20adc,78,78,78,0,True,,0,,db+api verified,2026-10-12T10:40:09+00:00 reconcile ok db+api verified
+AI,"Survey on Hypergraph Mining- Patterns, Tools, and Generators.pdf",verified,4495b044-c1ca-4370-bd24-27a09195b43c,,156,156,0,True,216.4,0,,db-verified (no API record this session),"2026-10-12T14:22:23+00:00 ingest ok 156 chunks, doc 4495b044-c1ca-4370-bd24-27a09195b43c, 0 zero-vectors"
+AI,[acket switch architecture.pdf,verified,52bf1d67-bb23-45b6-bc47-842c9ae57182,,87,87,0,True,114.4,0,,db-verified (no API record this session),"2026-10-12T14:24:34+00:00 ingest ok 87 chunks, doc 52bf1d67-bb23-45b6-bc47-842c9ae57182, 0 zero-vectors"
+AI,] Drone detection and tracking in real-time by fusion of different sensing modalitiespdf.pdf,verified,ebab6ee0-a4ba-4ae4-91f5-9e1bc923822e,,112,112,0,True,163.6,0,,db-verified (no API record this session),"2026-10-12T14:27:36+00:00 ingest ok 112 chunks, doc ebab6ee0-a4ba-4ae4-91f5-9e1bc923822e, 0 zero-vectors"
+AI,"🤖 Build a Google-Powered AI Agent using CrewAI, Ollama, and Serper API _ by Sagar Mishra _ Apr, 2025 _ Medium.pdf",verified,e8fa8a81-ba42-423c-8129-e4d73d5aab76,,17,17,0,True,105.9,0,,db-verified (no API record this session),"2026-10-12T14:56:44+00:00 ingest ok 17 chunks, doc e8fa8a81-ba42-423c-8129-e4d73d5aab76, 0 zero-vectors"
+Bio,"A Dictionary of Genetics 7th ed - R. King, et al., (Oxford, 2006) WW.pdf",verified,61ea083d-1beb-4188-a316-19f8359696fe,,2120,2120,0,True,,1,,db-verified (no API record this session),"2026-10-12T15:26:59+00:00 ingest FAIL TimeoutError: timed out || 2026-10-12T15:39:29+00:00 reconcile-lost-response ok doc 61ea083d-1beb-4188-a316-19f8359696fe, 2120 chunks, 0 zero-vectors, all criteria pass vs DB"
+Bio,"A New Ecology - Systems Perspective - S. Jorgensen, B. Fath (Elsevier, 2007) WW.pdf",verified,cd71f708-8531-411d-8ec6-a374764de35a,,732,732,0,True,721.8,0,,db-verified (no API record this session),"2026-10-12T15:52:01+00:00 ingest ok 732 chunks, doc cd71f708-8531-411d-8ec6-a374764de35a, 0 zero-vectors"
+Bio,ARTIFICIAL Intelligence for sustainable devlopmentpdf.pdf,verified,a58da188-cb22-4143-aaf9-8bca73cd5e07,,159,159,0,True,229.3,0,,db-verified (no API record this session),"2026-10-12T15:56:07+00:00 ingest ok 159 chunks, doc a58da188-cb22-4143-aaf9-8bca73cd5e07, 0 zero-vectors"
+Bio,Adams and Victor - Principles Of Neurology 7th ed.pdf,skipped_pending_retry,,,,,,,,1,"TimeoutError: timed out | embed_failed index=47,48,11 (ollama) | ingestion_node_failed: chunk INSERT args exceed 32767","Authorized skip 2026-10-13: client TimeoutError after ~75min; server-side embed_failed idx 47,48,11 + chunk INSERT arg-limit 32767 (ingestion_node_failed); 0 rows committed; no retry/repair/delete this run",2026-10-12T18:04:42+00:00 ingest FAIL TimeoutError: timed out || 2026-10-13T16:05:00+00:00 skip ok Authorized skip: timeout + embed_failed + chunk INSERT arg-limit failure; 0 rows committed
+Bio,"Adamson - Food in Medieval Times (Greenwood, 2004).pdf",verified,2c205057-bf07-46f7-8e17-6b7a21405ec8,675,675,675,0,True,,0,,db+api verified,2026-10-12T10:40:09+00:00 reconcile ok db+api verified
+Bio,"Adolescent Psych. Development - Rationality, Morality and Identity 2nd ed - D. Moshman (LEA, 2005) WW.pdf",verified,7b423946-5bb5-4114-9cbc-1cfcb0b9de55,,447,447,0,True,630.1,0,,db-verified (no API record this session),"2026-10-13T17:02:59+00:00 ingest ok 447 chunks, doc 7b423946-5bb5-4114-9cbc-1cfcb0b9de55, 0 zero-vectors"
+Bio,"Adverse Drug Reactions (Michael Holt, Cynthia Ju (auth.) etc.) (Z-Library).pdf",verified,157a2df6-ffb7-4ace-bd9b-f2e41d444b2f,,1474,1474,0,True,2028.1,1,,db-verified (no API record this session),"2026-10-13T17:39:55+00:00 ingest FAIL 3 zero-vector embeddings; backend log defects: ['{""ts"": ""2026-10-13T17:09:19.112209+00:00"", ""level"": ""ERROR"", ""msg"": ""embed_failed index=9 error=ProviderError: ollama embed failed: "", ""logger"": ""app.ingestion.pipeline""}'] || 2026-10-13T18:49:09+00:00 repair-ingest ok 1474 chunks, new doc 157a2df6-ffb7-4ace-bd9b-f2e41d444b2f, 0 zero-vectors"
+Bio,"Aging of the Genome - The Dual Role of DNA in Life and Death - J. Vijg (Oxford, 2007) WW.pdf",verified,55b95351-d6c0-48e6-a68e-9fb64911d770,,1091,1091,0,True,1315.1,0,,db-verified (no API record this session),"2026-10-13T19:15:07+00:00 ingest ok 1091 chunks, doc 55b95351-d6c0-48e6-a68e-9fb64911d770, 0 zero-vectors"
+Bio,"Agutter - About Life, Concepts in Modern Biology.pdf",verified,8c0ca059-22e0-4ab8-a11c-5c7851cd0549,,820,820,0,True,612.6,0,,db-verified (no API record this session),"2026-10-13T19:25:37+00:00 ingest ok 820 chunks, doc 8c0ca059-22e0-4ab8-a11c-5c7851cd0549, 0 zero-vectors"
+Bio,Aitchison - The Articulate Mammal - Intro to Psycholinguistics 5e (2008).pdf,verified,e78acb34-2e84-4164-b561-dd1ecf7d882a,,740,740,0,True,791.1,0,,db-verified (no API record this session),"2026-10-13T19:39:05+00:00 ingest ok 740 chunks, doc e78acb34-2e84-4164-b561-dd1ecf7d882a, 0 zero-vectors"
+Bio,"Alcohol - A Social and Cultural History (Berg, 2006).pdf",verified,6153ab41-961e-4599-8e98-5a3b1928e6dc,,751,751,0,True,642.4,0,,db-verified (no API record this session),"2026-10-13T19:50:05+00:00 ingest ok 751 chunks, doc 6153ab41-961e-4599-8e98-5a3b1928e6dc, 0 zero-vectors"
+Bio,"An Introduction to Forensic Genetics - W. Goodwin, et al., (Wiley, 2007) WW.pdf",verified,a59053fa-9332-4e46-89d4-5eb9825b076f,,350,350,0,True,348.1,0,,db-verified (no API record this session),"2026-10-13T19:56:10+00:00 ingest ok 350 chunks, doc a59053fa-9332-4e46-89d4-5eb9825b076f, 0 zero-vectors"
+Bio,An efficient plant disease detection using transfer learning approach.pdf,verified,fefea992-499b-47a4-8e39-b2bea5604664,,60,60,0,True,119.6,0,,db-verified (no API record this session),"2026-10-14T01:53:47+00:00 ingest ok 60 chunks, doc fefea992-499b-47a4-8e39-b2bea5604664, 0 zero-vectors"
+Bio,"Anatomy at a Glance - O. Faiz, D. Moffat (Blackwell, 2002) WW.pdf",verified,627dde98-0eb9-4997-842b-26a62b2860b8,,463,463,0,True,530.0,0,,db-verified (no API record this session),"2026-10-14T02:02:54+00:00 ingest ok 463 chunks, doc 627dde98-0eb9-4997-842b-26a62b2860b8, 0 zero-vectors"
+Bio,Applying Personal Knowledge Graphs to Health.pdf,verified,16bc1deb-4301-405e-99fb-55de91b0bd05,,10,10,0,True,72.3,0,,db-verified (no API record this session),"2026-10-14T02:04:25+00:00 ingest ok 10 chunks, doc 16bc1deb-4301-405e-99fb-55de91b0bd05, 0 zero-vectors"
+Bio,Artificial Intelligence and the Sustainable Development Goal An Exploratory Study in the Context of the Society Domain.pdf,verified,98d4dd1e-7807-433e-b5f4-da71c128d585,,108,108,0,True,108.8,0,,db-verified (no API record this session),"2026-10-14T02:06:31+00:00 ingest ok 108 chunks, doc 98d4dd1e-7807-433e-b5f4-da71c128d585, 0 zero-vectors"
+Bio,Artificial Intelligence for Drug Toxicity and Safety.pdf,verified,38329666-3eb2-47f6-9b7b-79313b601751,,52,52,0,True,109.9,0,,db-verified (no API record this session),"2026-10-14T02:08:38+00:00 ingest ok 52 chunks, doc 38329666-3eb2-47f6-9b7b-79313b601751, 0 zero-vectors"
+Bio,Artificial intelligence in diagnostic pathology.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Artificial intelligence in routine  blood tests.pdf,pending,,,,,,,,0,,no database document row,
+Bio,"Assessing Adolescent and Adult Intelligence 3rd ed - A. Kaufman, E. Lichtenberger (Wiley, 2006) WW.pdf",pending,,,,,,,,0,,no database document row,
+Bio,"Attention Deficit Disorder - T. Brown (Yale, 2005) WW.pdf",pending,,,,,,,,0,,no database document row,
+Bio,Automatic Multi-View X-Ray_CT Registration Using Bone Substructure Contourspdf.pdf,pending,,,,,,,,0,,no database document row,
+Bio,"Basics of Environmental Science 2nd ed - M. Allaby (Routledge, 2000) WW (1).PDF",pending,,,,,,,,0,,no database document row,
+Bio,"Basics of Environmental Science 2nd ed - M. Allaby (Routledge, 2000) WW (2).PDF",pending,,,,,,,,0,,no database document row,
+Bio,"Basics of Environmental Science 2nd ed - M. Allaby (Routledge, 2000) WW.PDF",pending,,,,,,,,0,,no database document row,
+Bio,"Bender's Dictionary of Nutrition and Food Technology 8e (CRC, 2006).pdf",pending,,,,,,,,0,,no database document row,
+Bio,"Biological Psychiatry [2 Vols] - H. D_haenen, et al., (Wiley, 2002) WW.pdf",pending,,,,,,,,0,,no database document row,
+Bio,"Biology Demystified - D. Layman (McGraw-Hill, 2003) WW (1).pdf",pending,,,,,,,,0,,no database document row,
+Bio,"Biology Demystified - D. Layman (McGraw-Hill, 2003) WW.pdf",pending,,,,,,,,0,,no database document row,
+Bio,"Biology in Physics - Is Life Matter - K. Bogdanov (AP, 2002) WW.pdf",pending,,,,,,,,0,,no database document row,
+Bio,"Bionanotechnology - E. Papazoglou, A. Parthasarathy (2007) WW.pdf",pending,,,,,,,,0,,no database document row,
+Bio,"Biophysics - Vasantha Pattabhi, N. Gautham.pdf",pending,,,,,,,,0,,no database document row,
+Bio,"Biophysics 4th ed - R. Glaser (Springer, 2001) WW.pdf",pending,,,,,,,,0,,no database document row,
+Bio,Bioptic B1- A Target-Agnostic Potency-Based Small Molecules Search Engine.pdf,pending,,,,,,,,0,,no database document row,
+Bio,"Blackmore - Conversations about Consciousness (Oxford, 2006).pdf",pending,,,,,,,,0,,no database document row,
+Bio,Blackwell - Essential Neurology 4th Ed.pdf,pending,,,,,,,,0,,no database document row,
+Bio,"Bontempi - Memories - Molecules and Circuits (Springer, 2007).pdf",pending,,,,,,,,0,,no database document row,
+Bio,Brain Glucose Sensing and the Problem of Relative Hypoglycemia.pdf,pending,,,,,,,,0,,no database document row,
+Bio,"Brain Imaging in Substance Abuse - Research, Clinical and Forensic Applns - M. Kaufman (Humana, 2000) WW.pdf",pending,,,,,,,,0,,no database document row,
+Bio,"Braun - Buzz - The Science and Lore of Alcohol and Caffeine (Oxford, 1996).pdf",pending,,,,,,,,0,,no database document row,
+Bio,"Byrne - From Molecules to Networks - Introduction to Cellular and Molecular Neuroscience (Elsevier, 2004).pdf",pending,,,,,,,,0,,no database document row,
+Bio,"Cerebral Signal Transduction - From First to Fourth Messengers - M. Reith (Humana, 2000) WW.pdf",pending,,,,,,,,0,,no database document row,
+Bio,"Chalupa - The Visual Neurosciences - Volumes 1,2 (MIT, 2004).pdf",pending,,,,,,,,0,,no database document row,
+Bio,Developing a deep learning natural language processing algorithm for automated reporting of adverse drug reactions.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Drug-Drug interactions prediction calculations between cardiovascular drugs and antidepressants for discovering the potential co-medication risks.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Drug-drug interaction prediction based on co-medication patterns and graph matching.pdf,pending,,,,,,,,0,,no database document row,
+Bio,"Drug–drug interaction prediction- databases, web servers and computational models.pdf",pending,,,,,,,,0,,no database document row,
+Bio,Enhancing doctor-patient communication  using large language models for pathology  report interpretation.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Evaluation of Clinical Pathology Data-  Correlating Changes with Other Study Data.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Graph convolutional networks for drug response  prediction.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Guidelines for accurate EC50_IC50 estimation.pdf,pending,,,,,,,,0,,no database document row,
+Bio,How to Correctly do Semantic Backpropagation on Language-based Agentic Systems.pdf,pending,,,,,,,,0,,no database document row,
+Bio,How to Implement Graph RAG Using Knowledge Graphs and Vector Databases _ by Steve Hedden _ TDS Archive _ Medium.pdf,pending,,,,,,,,0,,no database document row,
+Bio,How to conduct a clinical review of a patient’s medicines.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Identifying the serious clinical outcomes of adverse reactions to drugs by a multi-task deep learning framework.pdf,pending,,,,,,,,0,,no database document row,
+Bio,"In Darwin's Shadow - The Life and Science of Alfred Russel Wallace - M. Shermer (Oxford, 2002) WW.pdf",pending,,,,,,,,0,,no database document row,
+Bio,"In Defence of Self -  How the Immune System Really Works in Managing Health and Disease - W. Clark (Oxford, 2007) WW.pdf",pending,,,,,,,,0,,no database document row,
+Bio,"Information Theory and Evolution - J. Avery (World, 2003) WW.pdf",pending,,,,,,,,0,,no database document row,
+Bio,Information retrieval on oncology knowledge base using recursive paraphrase lattice.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Knowledge-augmented Graph Machine Learning for Drug Discovery- A Survey.pdf,pending,,,,,,,,0,,no database document row,
+Bio,"Knowledge-driven encode, retrieve, paraphrase for medical image report generation.pdf",pending,,,,,,,,0,,no database document row,
+Bio,LEARNING TO EXTEND MOLECULAR SCAFFOLDS  WITH STRUCTURAL MOTIFS.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Machine learning-based quantitative prediction of drug exposure in drug-drug interactions using drug label information.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Neural Clinical Paraphrase Generation with Attention.pdf,pending,,,,,,,,0,,no database document row,
+Bio,PRECISION MEDICINE-  INTEGRATION OF  PATHOLOGY WITH  THE CANCER CARE TEAM.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Paraphrase Acquisition from Comparable Medical Corpora of Specialized  and Lay Texts.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Paraphrase Acquisition from Comparable Medical Corpora of Specialized and Lay Texts.pdf,pending,,,,,,,,0,,no database document row,
+Bio,PathBot- A Radiology-Pathology Correlation Dashboard.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Predicting adverse drug reactions  through interpretable deep learning  framework.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Predicting the toxic side effects of drug interactions using chemical structures and protein sequences.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Preventing adverse drug reactions.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Protein Synthesis and Degradation Inhibitors Potently Block Mycobacterium tuberculosis type-7 Secretion System ESX-1 Activity.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Protein targets in Mycobacterium tuberculosis and their inhibitors for therapeutic implications- A narrative review.pdf,pending,,,,,,,,0,,no database document row,
+Bio,RAGNER- Improving Performance of LLMs using RAG and Specialized Domain Specific Entity Recognition.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Remedies Needed to Address the Pathology in Reporting Adverse Reactions and Food and Drug Administration Use of Reports.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Retrieval-Augmented Generation (RAG) in Healthcare- A Comprehensive Review.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Retrieve data from plugins for RAG _ Microsoft Learn.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Review on Medical Reports Extraction and Storage in EHR systems.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Sclerotiorin inhibits protein kinase G from Mycobacterium tuberculosis and impairs mycobacterial growth in macrophages.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Secretory proteins of Mycobacterium tuberculosis and their roles in modulation of host immune responses- focus on therapeutic targets.pdf,pending,,,,,,,,0,,no database document row,
+Bio,Structure and inhibition mechanisms of Mycobacterium tuberculosis essential transporter efflux protein A.pdf,pending,,,,,,,,0,,no database document row,
+Bio,The IC50 Concept Revisited.pdf,pending,,,,,,,,0,,no database document row,
+Bio,The PPE18 Protein of Mycobacterium tuberculosis Inhibits NF-κB_rel–Mediated Proinflammatory Cytokine Production by Upregulating and Phosphorylating Suppressor of Cytokine Signaling 3 Protein.pdf,pending,,,,,,,,0,,no database document row,
+Bio,The Virtual Lab- AI Agents Design New SARS-CoV-2 Nanobodies with Experimental Validation.pdf,pending,,,,,,,,0,,no database document row,
+Bio,UNT- SubFinder- Combining Knowledge Sources for  Automatic Lexical Substitution.pdf,pending,,,,,,,,0,,no database document row,
+Bio,"Unknown adverse drug reactions from spontaneous reports in a hospital setting- characterization, follow-up, and contribution to the pharmacovigilance system.pdf",pending,,,,,,,,0,,no database document row,
+Bio,VISTA-PATH- An interactive foundation model for  pathology image segmentation and quantitative analysis  in computational pathology.pdf,pending,,,,,,,,0,,no database document row,
+Bio,argeted protein degradation- advances in drug discovery and clinical practice.pdf,pending,,,,,,,,0,,no database document row,
+Bio,llmwatch.com-The First Fully AI-Designed Drug Almost.pdf,pending,,,,,,,,0,,no database document row,
+Bio,msdmanuals.com-Drug Efficacy and Safety.pdf,pending,,,,,,,,0,,no database document row,
+Bio,my.clevelandclinic.org-What It Is How to Read It  Types.pdf,pending,,,,,,,,0,,no database document row,
+Bio,news.mit.edu-A new computational model can predict antibody structures more accurately.pdf,pending,,,,,,,,0,,no database document row,
+Bio,news.mit.edu-AI model deciphers the code in proteins that tells them where to go.pdf,pending,,,,,,,,0,,no database document row,
+Bio,news.mit.edu-Could LLMs help design our next medicines and materials.pdf,pending,,,,,,,,0,,no database document row,
+Bio,news.mit.edu-MIT researchers introduce Boltz-1 a fully open-source model for predicting biomolecular structures.pdf,pending,,,,,,,,0,,no database document row,
+planetary,110-Application of Space-Based Orientation Observation in Orbit Determination of BeiDou Satellites.pdf,verified,7eb31539-5ded-4b7d-874b-cbfc503d16c4,49,49,49,0,True,,0,,db+api verified,2026-10-12T10:40:15+00:00 reconcile ok db+api verified
+planetary,111-Performance Evaluation of BDS-3 Spaceborne Atomic Clock Using Different Time Synchronization Systems.pdf,pending,,,,,,,,0,,no database document row,
+planetary,112-Improved EKF for BeiDou-3 autonomous orbit determination with constellation rotation error elimination method.pdf,pending,,,,,,,,0,,no database document row,
+planetary,113-Time synchronization between satellites via inter-satellite link observations.pdf,pending,,,,,,,,0,,no database document row,
+planetary,115-Feasibility Analysis of Autonomous Orbit Determination of BDS Satellites with Inter-Satellite Links.pdf,pending,,,,,,,,0,,no database document row,
+planetary,90-Initial results of centralized autonomous orbit determination of the new-generation BDS satellites with inter-satellite link measurements.pdf,pending,,,,,,,,0,,no database document row,
+planetary,92-The research on system error of Inter-Satellite-Link (ISL) measurements for autonomous navigation of Beidou system.pdf,pending,,,,,,,,0,,no database document row,
+planetary,94-Space–Ground Joint Support Method in Autonomous Orbit Determination of BeiDou Satellites.pdf,pending,,,,,,,,0,,no database document row,
+planetary,95-Autonomous and Earth-Independent Orbit Determination for a Lunar Navigation Satellite System.pdf,pending,,,,,,,,0,,no database document row,
+planetary,96-An autonomous orbit determination algorithm for spacecraft using extended service of BDS inter-satellite-link (1).pdf,pending,,,,,,,,0,,no database document row,
+planetary,96-An autonomous orbit determination algorithm for spacecraft using extended service of BDS inter-satellite-link.pdf,pending,,,,,,,,0,,no database document row,
+planetary,96E-An autonomous orbit determination algorithm for spacecraft using extended service of BDS inter-satellite-link.pdf,pending,,,,,,,,0,,no database document row,
+planetary,99-An information fusion algorithm for integrated autonomous orbit determination of navigation satellites.pdf,pending,,,,,,,,0,,no database document row,
+planetary,A Precise and Stable Space-Based Time System for Navigation.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Aharonian F.A. - Very High Energy Cosmic Gamma Radiation.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Allen, David A. - Infrared_the New Astronomy.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Alloin, Johnson & Lira (eds.) - Physics of Active Galactic Nuclei at all Scales.pdf",pending,,,,,,,,0,,no database document row,
+planetary,An Autonomous Satellite Time Synchronization System Using.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Angelo, Joseph A. - Life in the Universe.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Appenzeller, Immo - High Redshift Galaxies_Light from the Early Universe.pdf",pending,,,,,,,,0,,no database document row,
+planetary,Argyle Bob (Ed.) - Observing and Measuring Visual Double Stars.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Assignment of hybrid laser.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Autonomous navigation for deep space smallsatellitesScientific and.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Ballesteros, Fernando J. - E.T. Talk How Will We Communicate with Intelligent Life on Other Worlds.pdf",pending,,,,,,,,0,,no database document row,
+planetary,Balsiger H. rt al (eds.) - Origin and Early Evolution of Comet Nuclei.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Barrie W. Jones - Discovering the solar system.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Barrow John et al - Fitness of the Cosmos for Life_Biochemistry and Fine-Tuning.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Barstow, Martin A. & Holberg, Jay B. - Extreme Ultraviolet Astronomy.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Beech, Martin - Rejuvenating the Sun and Avoiding Other Global Catastrophes.pdf",pending,,,,,,,,0,,no database document row,
+planetary,Belton Michael J.S. - Mitigation of hazardous impacts due to asteroids and comets.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Blondel & Mason (eds.) - Solar System Update.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Blunck, Jürgen - Solar System Moons_Discovery and Mythology.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Bode, Michael F. & Aneurin Evans (eds.) - Classical Novae, 2nd Ed.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Boer, K.S. de & W. Seggewiss - Stars and Stellar Evolution.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Boss, Alan - The Crowded Universe_The Search for Living Planets.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Boyd, Richard N. - Stardust Supernovae and the Molecules of Life.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Boyle, Alan - Case for Pluto.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Brodie, David - A Visual Tour of the New Solar System.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Brosch, Noah -  Sirius Matters (Springer, 2008).pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Cardona, Charles A. - Star Clusters_A Pocket Guide.pdf",pending,,,,,,,,0,,no database document row,
+planetary,Channel Modeling and Rate Analysis.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Colpi M., et al. (eds.) - Joint evolution of black holes and galaxies (Taylor and Francis, 2006).pdf",pending,,,,,,,,0,,no database document row,
+planetary,Communication protocol for a satellite-swarm interferometer.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Compact Stars_The Quest for Mem States of Dense hotter (Seoul, 10-14 nov 2003).pdf",pending,,,,,,,,0,,no database document row,
+planetary,Comprehensive Optical Inte Satellite Communication Model.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Conti P.S., Crowther P., Leitherer C. - From Luminous Hot Stars to Starburst Galaxies (2008).pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Darling, David - Life everywhere  the maverick science of astrobiology.pdf",pending,,,,,,,,0,,no database document row,
+planetary,Deep_Space_Communication_Systems_Foundations_Netwo.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Dirk Schulze-Makuch & Louis N. Irwin - Life in the universe_Expectations and Constraints (ed. II).pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Dole, Stephen - Habitable Planets for Man.pdf",pending,,,,,,,,0,,no database document row,
+planetary,Ehrenfreund Pascale et al (eds.) - Astrobiology_Future Perspectives.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Eric M. Schlegel - The Restless Universe_Understanding X-ray Astronomy in the Age of Chandra and Newton.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Fishbaugh, Kathryn E. et al (eds.) - Geology and Habitability of Terrestrial Planets(1).pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Fishbaugh, Kathryn E. et al (eds.) - Geology and Habitability of Terrestrial Planets.pdf",pending,,,,,,,,0,,no database document row,
+planetary,Gargaud Muriel et aL (eds.) - Lectures in astrobiology vol. 2.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Gargaud, Muriel et al (eds.) - From Suns to Life A Chronological Approach to the History of Life on Earth.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Gargaud, Muriel et al (eds.) - Origins and evolution of life_an astrobiological perspective.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Genta, Giancarlo - Lonely Minds in the Universe.pdf",pending,,,,,,,,0,,no database document row,
+planetary,Goswami & Reddy (eds.) - Principles and Perspectives in Cosmochemistry.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Hanslmeier A. - Habitability and Cosmic Catastrophes.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Hanslmeier, Arnold - Water in the Universe.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Henning, Thomas (Ed.) - Astromineralogy.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Horneck G., Rettberg P. (eds.) - Complete Course in Astrobiology (Wiley-VCH, 2007).pdf",pending,,,,,,,,0,,no database document row,
+planetary,Inter-Satellite Communications Considerations and Requirements for Distributed Spacecraft and Formation Flying Systems.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Inter-satellite link technologies and applications in Low Earth Orbit satellite.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Koerner & Levay - Here Be Dragons_The Scientific Quest for Extraterrestrial Life.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Lamb David - SETI_A philosophical inquiry.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Lewis Dartnell - Life in the Universe_A Beginner’s Guide.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Limits of Organic Life in Planetary Systems.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Livio, Reid & Sparks (eds.) - Astrophysics of life.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"McSween, Harry Y. Jr. - Cosmochemistry.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Meierhenrich, Uve - Amino Acids and the Asymmetry of Life.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Michaud, Michael A.G. - Contact with Alien Civilizations_Our Hopes and Fears.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Plaxco, Kevin W. and Michael Gross - Astrobiology_A Brief Introduction.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Poolla V. Ramana Murthy, Arnold W. Wolfendale - Gamma Ray Astronomy.pdf",pending,,,,,,,,0,,no database document row,
+planetary,Ralph Pudritz et al (eds.) - Planetary Systems and Origins Life.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Rehder, Dieter - Chemistry in Space_From Interstellar Matter to the Origin of Life.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Ridpath, Ian - Messages from the Stars.pdf",pending,,,,,,,,0,,no database document row,
+planetary,Seargent David - The Greatest Comets in History.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Seckbach & Walsh (eds.) - From Fossils to Astrobiology.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Shaw, Andrew M. - Astrochemistry_From Astronomy to Astrobiology.pdf",pending,,,,,,,,0,,no database document row,
+planetary,Thomas & Weiss - Sunspots and Starspots.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Tokano Tetsuya (ed.) - Water on Mars and Life.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Trumper, Joachim & Hasinger, Gunther - The Universe in X-Rays.pdf",pending,,,,,,,,0,,no database document row,
+planetary,Vedrenne & Atteya - Gamma-Ray Bursts_The brightest Explosions in the Universe.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Vernet, Nicole Meyer - Basics of the Solar Wind (2007).pdf",pending,,,,,,,,0,,no database document row,
+planetary,Visual detection of polygonal retroreflective markers for pose.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Ward-Thompson, Derek  & Anthony P. Whitworth - An Introduction to Star Formation.pdf",pending,,,,,,,,0,,no database document row,
+planetary,"Weekes, Trevor - Very High Energy Gamma-Ray Astronomy.pdf",pending,,,,,,,,0,,no database document row,
+planetary,Westerlund Bengt - The Magellanic Clouds.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Whittet, D.C.B. - Dust In The Galactic Environment.pdf",pending,,,,,,,,0,,no database document row,
+planetary,Wickramasinghe - Comets and the Origin of Life.pdf,pending,,,,,,,,0,,no database document row,
+planetary,Woolfson Michael - The Formation of the Solar System_Theories Old and New.pdf,pending,,,,,,,,0,,no database document row,
+planetary,"Zuckerman, Ben (ed.) - Extraterrestrials_where are they.pdf",pending,,,,,,,,0,,no database document row,
+planetary,orbit collision prediction and space  surveillance system.pdf,pending,,,,,,,,0,,no database document row,

@@ -13,6 +13,7 @@ python-multipart==0.0.20
 # Document-format parsers (app/ingestion/parsers.py imports them lazily,
 # but every advertised upload format must work in production).
 pdfminer.six==20231228
+PyMuPDF==1.26.4
 beautifulsoup4==4.12.3
 pandas==2.2.2
 python-docx==1.1.2

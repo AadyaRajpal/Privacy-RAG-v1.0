@@ -1,0 +1,153 @@
+{
+  "version": "1.0.0",
+  "description": "Research benchmark configuration for Privacy RAG v1.0 experiments E1-E9",
+  "schema_version": "1.0",
+
+  "environment": {
+    "api_base_url": "http://localhost:8000",
+    "api_timeout_s": 300,
+    "ollama_base_url": "http://localhost:11434"
+  },
+
+  "models": {
+    "generation": "llama3.2:3b",
+    "embedding": "nomic-embed-text",
+    "judge": "llama3.2:3b"
+  },
+
+  "benchmark": {
+    "user": "research@privacy-rag.local",
+    "project": "research",
+    "answer_correctness": true,
+    "answer_correctness_note": "Existing local LLM judge path (app.llm_router, temperature 0.0, deterministic prompt) using the judge model above; executed AFTER latency measurement so it never alters the measured retrieval/latency workload. Unavailable judge gives null with an unavailable:* reason; never a lexical fallback score."
+  },
+
+  "retrieval": {
+    "default_top_k": 10,
+    "ablation_top_k": 10,
+    "pool_k": 20,
+    "modes": ["vector", "keyword", "hybrid"],
+    "hybrid_rerank": "UNAVAILABLE - no reranker component exists in V1.0; requesting it raises ValueError",
+    "ablation_scope": "ranking-level: both server-side signals still execute in one SQL round-trip; ablation changes which ranking is used, so per-mode latency reflects fusion/post-processing, not the cost of the skipped signal",
+    "rrf_k": 60,
+    "hybrid_is_rrf": "true - 'hybrid' IS the existing RRF fusion (k=60) in RetrievalService; there is no separate fourth mode",
+    "labeling": {
+      "method": "answer_overlap_silver_label",
+      "min_answer_coverage": 0.15,
+      "min_overlap_tokens": 5,
+      "note": "AUTOMATED SILVER-LABEL proxy: lexical overlap between authored reference answers and retrieved chunk content. Not human-annotated gold relevance labels. evidence_section cannot be resolved to chunks (chunks persist no page/section metadata). When no positive silver label exists for a query, hit/recall/mrr are reported as null (labels_available=false), never zero. Recall is pool-relative (union of the three modes' candidate pools), not corpus-relative."
+    }
+  },
+
+  "benchmark_runs": {
+    "warmup_rounds": 2,
+    "experiment_rounds": 30,
+    "ablation_rounds": 20
+  },
+
+  "concurrency_levels": [1, 2, 5, 10],
+
+  "experiments": {
+    "E1": {
+      "name": "Single-user latency distribution",
+      "description": "TTFT and end-to-end latency percentiles (p50/p95/p99)",
+      "rounds": 30,
+      "warmup": 2,
+      "concurrency": 1,
+      "metrics": ["ttft_ms", "e2e_ms", "tokens_generated", "eval_scores"]
+    },
+    "E2": {
+      "name": "Pipeline latency breakdown",
+      "description": "Per-stage timings: embedding, ANN, BM25, fusion, generation",
+      "rounds": 20,
+      "warmup": 2,
+      "concurrency": 1,
+      "metrics": ["embedding_ms", "ann_ms", "bm25_ms", "fusion_ms", "llm_ttft_ms", "total_ms"],
+      "note": "Server-side stage timings arrive on the terminal SSE frame (n greater than 0 means reported)"
+    },
+    "E3": {
+      "name": "Throughput staircase",
+      "description": "QPS and tokens/sec at concurrency 1/2/5/10",
+      "rounds": 30,
+      "warmup": 2,
+      "concurrency": [1, 2, 5, 10],
+      "metrics": ["qps", "tokens_per_sec", "success_rate", "error_rate"],
+      "status": "NOT YET WIRED into run_benchmark.py"
+    },
+    "E4": {
+      "name": "Resource profiling",
+      "description": "CPU%, RAM, disk during query/ingestion",
+      "rounds": 30,
+      "warmup": 2,
+      "concurrency": 5,
+      "metrics": ["cpu_percent", "ram_mb", "disk_io_mb"],
+      "interval_ms": 500,
+      "status": "NOT YET WIRED into run_benchmark.py"
+    },
+    "E5": {
+      "name": "Concurrency scaling",
+      "description": "Latency and QPS at concurrency 1/2/5/10",
+      "rounds": 30,
+      "warmup": 2,
+      "concurrency": [1, 2, 5, 10],
+      "metrics": ["ttft_p50", "ttft_p95", "e2e_p50", "e2e_p95", "qps"],
+      "status": "NOT YET WIRED into run_benchmark.py"
+    },
+    "E6": {
+      "name": "Ingestion benchmark",
+      "description": "Document/page/chunk processing rates",
+      "corpus": "data/corpus/test",
+      "metrics": ["total_time_s", "embedding_time_s", "chunks_total", "chunks_per_min", "pages_per_min"],
+      "status": "NOT YET WIRED into run_benchmark.py"
+    },
+    "E7": {
+      "name": "Retrieval ablation (vector / keyword / hybrid)",
+      "description": "Vector-only vs BM25-only vs Hybrid (existing RRF)",
+      "rounds": 20,
+      "warmup": 2,
+      "concurrency": 1,
+      "modes": ["vector", "keyword", "hybrid"],
+      "metrics": ["answer_overlap_hit_rate_at_k", "answer_overlap_recall_at_k", "answer_overlap_mrr_at_k", "latency_ms"],
+      "note": "Runs IN-PROCESS via RetrievalService(mode=...); the HTTP pipeline stays hybrid-only (no mode parameter exists). hybrid IS the existing RRF fusion; there is no fourth 'Hybrid+RRF' mode and hybrid_rerank is UNAVAILABLE. Retrieval metrics are AUTOMATED SILVER-LABEL proxies (answer content overlap with authored reference answers), NOT human gold labels; queries without a positive silver label report null (labels_available=false), never zero."
+    },
+    "E8": {
+      "name": "Tenant isolation",
+      "description": "Cross-user/cross-project privacy verification",
+      "rounds": 10,
+      "warmup": 1,
+      "metrics": ["cross_user_leakage", "cross_project_leakage", "isolation_verified"],
+      "status": "NOT YET WIRED into run_benchmark.py"
+    },
+    "E9": {
+      "name": "Evaluation quality",
+      "description": "Faithfulness, relevance, context precision from L12 eval service",
+      "rounds": 30,
+      "warmup": 2,
+      "concurrency": 1,
+      "metrics": ["faithfulness", "relevance", "context_precision", "eval_result", "answer_correctness"],
+      "note": "Hallucination guard is ENABLED: an explicit judge hallucination flag blocks the answer (result=block). Scores are read back per turn via the existing GET /api/v1/eval/query/{turn_id} drilldown (null when the backend has no scored record). answer_correctness is judged by the existing local LLM judge against the authored reference answer after latency measurement (null when unavailable)."
+    }
+  },
+
+  "output": {
+    "results_dir": "benchmarks/results",
+    "save_raw": true,
+    "save_summary": true,
+    "save_csv": true,
+    "grouping": ["experiment", "paper", "category", "retrieval_mode"]
+  },
+
+  "slo": {
+    "ttft_p95_limit_s": 1.5,
+    "embed_throughput_min_per_s": 50
+  },
+
+  "known_limitations": {
+    "hallucination_guard": "ENABLED - an explicit judge hallucination flag blocks (result=block); the lexical fallback can only warn/pass and never blocks",
+    "ground_truth": "150 authored reference answers (15 papers x 10 questions) with authored evidence_section prose; authored by the project owner, NOT tool-verified against the corpus PDFs",
+    "retrieval_labels": "answer_overlap_* metrics are automated silver-label proxies (lexical overlap), not human gold labels; chunks persist no page/section metadata so evidence_section cannot yield chunk-level labels; recall is pool-relative; queries with no positive silver label report null metrics",
+    "answer_correctness": "Local LLM judge only (deterministic, temperature 0.0); null when the router or judge is unavailable - never replaced by a lexical score",
+    "experiments_not_wired": "E3, E4, E5, E6, E8 are not yet automated by run_benchmark.py",
+    "cpu_inference": "Local Ollama CPU inference may exceed TTFT SLO"
+  }
+}

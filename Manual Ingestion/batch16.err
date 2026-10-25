@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "C:\Users\AADYA\Desktop\Privacy RAG v1.0\scripts\phase4_ingest.py", line 511, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\Users\AADYA\Desktop\Privacy RAG v1.0\scripts\phase4_ingest.py", line 504, in main
+    return cmd_batch(args)
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\AADYA\Desktop\Privacy RAG v1.0\scripts\phase4_ingest.py", line 420, in cmd_batch
+    problems = _verify_fresh_document(entry, api, result)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AADYA\Desktop\Privacy RAG v1.0\scripts\phase4_ingest.py", line 348, in _verify_fresh_document
+    detail = _doc_detail(doc_id)
+             ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AADYA\Desktop\Privacy RAG v1.0\scripts\phase4_ingest.py", line 125, in _doc_detail
+    rows = _psql(
+           ^^^^^^
+  File "C:\Users\AADYA\Desktop\Privacy RAG v1.0\scripts\phase4_ingest.py", line 86, in _psql
+    proc = subprocess.run(
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\AADYA\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AADYA\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AADYA\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1630, in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+subprocess.TimeoutExpired: Command '['docker', 'exec', 'rag-db', 'psql', '-U', 'rag', '-d', 'rag_db', '-t', '-A', '-F', '|', '-c', "SELECT d.file_path, d.user_id, d.project, d.content_hash, count(c.chunk_id), count(c.embedding), count(*) FILTER (WHERE c.embedding IS NOT NULL   AND l2_norm(c.embedding::halfvec) = 0) FROM documents d LEFT JOIN chunks c ON c.document_id = d.document_id WHERE d.document_id = '4ee31f3e-b281-4ac2-b311-4f5dc51b6f1f' GROUP BY d.file_path, d.user_id, d.project, d.content_hash;"]' timed out after 120 seconds

@@ -33,6 +33,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+import time
 from dataclasses import dataclass
 
 from pydantic import BaseModel
@@ -79,6 +80,10 @@ class RetrievedChunk:
 RRF_K = 60
 #: Rank substituted when a chunk is absent from one of the two lists.
 INF_RANK = 1000
+#: Retrieval modes (benchmark E7 ablation). The default "hybrid" is the
+#: production behaviour. "hybrid_rerank" is intentionally NOT supported:
+#: V1.0 ships no reranker component beyond RRF (requesting it raises).
+RETRIEVAL_MODES = ("hybrid", "vector", "keyword")
 #: Over-fetch per variant before client-side fusion (top-5 after re-rank).
 CANDIDATE_K = 20
 #: Cap on query-expansion variants (1 = primary only, no extra round-trips).
@@ -120,20 +125,63 @@ class RetrievalService:
         user_id: str,
         project: str | None = None,
         top_k: int = 5,
+        mode: str = "hybrid",
+        timings: dict[str, float] | None = None,
     ) -> list[RetrievedChunk]:
         """Full retrieval pipeline: expand -> embed -> hybrid search ->
         merge best ranks -> RRF -> top_k results.
+
+        ``mode`` (benchmark E7 ablation) defaults to ``"hybrid"`` — the
+        production behaviour. ``"vector"`` / ``"keyword"`` order chunks by
+        a single signal (see :meth:`_apply_single_list`);
+        ``"hybrid_rerank"`` raises because no reranker exists in V1.0.
+
+        ``timings`` (optional dict, benchmark E2) is filled with per-stage
+        milliseconds: ``expand_ms``, ``embed_ms``, ``search_ms``,
+        ``rank_ms``.
 
         A failed embedding raises through to the caller (QueryAgent turns
         it into a structured SSE error); individual variant searches that
         fail degrade to empty result sets so a partial DB outage still
         returns keyword- or vector-only hits.
         """
-        variants = self.expand_query(query)
-        query_vec = await self.embedding.embed(query)
+        if mode not in RETRIEVAL_MODES:
+            if mode == "hybrid_rerank":
+                raise ValueError(
+                    "retrieval mode 'hybrid_rerank' is unavailable: V1.0 "
+                    "ships no reranker component beyond RRF"
+                )
+            raise ValueError(
+                f"unknown retrieval mode {mode!r}; expected one of {RETRIEVAL_MODES}"
+            )
 
-        per_variant = await self._search_variants(variants, query_vec, user_id, project)
-        merged = self._apply_rrf(per_variant)
+        t0 = time.perf_counter()
+        variants = self.expand_query(query)
+        t1 = time.perf_counter()
+        query_vec: list[float] = []
+
+        if mode != "keyword":
+            query_vec = await self.embedding.embed(query)
+        
+        t2 = time.perf_counter()
+
+        per_variant = await self._search_variants(variants, query_vec, user_id, project, mode)
+        t3 = time.perf_counter()
+        if mode == "hybrid":
+            merged = self._apply_rrf(per_variant)
+        else:
+            merged = self._apply_single_list(per_variant, mode=mode)
+        t4 = time.perf_counter()
+
+        if timings is not None:
+            timings.update(
+                {
+                    "expand_ms": round((t1 - t0) * 1000, 3),
+                    "embed_ms": round((t2 - t1) * 1000, 3),
+                    "search_ms": round((t3 - t2) * 1000, 3),
+                    "rank_ms": round((t4 - t3) * 1000, 3),
+                }
+            )
         return merged[:top_k]
 
     # ── Query expansion ──────────────────────────────────────────────────────
@@ -166,28 +214,46 @@ class RetrievalService:
         query_vec: list[float],
         user_id: str,
         project: str | None,
+        mode: str,
     ) -> list[list[ChunkSearchResult]]:
-        """Run one hybrid search per variant concurrently; per-variant
-        failures are logged and degraded to an empty list."""
+        """Run the requested retrieval mode for every query variant."""
 
-        async def _one(variant: str) -> list[ChunkSearchResult]:
+        results: list[list[ChunkSearchResult]] = []
+
+        for variant in variants:
             try:
-                return await self.repo.search_hybrid(
-                    query_embedding=query_vec,
-                    query_text=variant,
-                    user_id=user_id,
-                    project=project,
-                    top_k=CANDIDATE_K,
-                )
-            except Exception as exc:
-                logger.warning(
-                    "variant_search_failed variant=%r error=%s",
-                    variant[:80],
-                    str(exc)[:200],
-                )
-                return []
+                if mode == "vector":
+                    rows = await self.repo.search_vector(
+                        query_embedding=query_vec,
+                        user_id=user_id,
+                        project=project,
+                        top_k=20,
+                    )
 
-        return await asyncio.gather(*[_one(v) for v in variants])
+                elif mode == "keyword":
+                    rows = await self.repo.search_keyword(
+                        query_text=variant,
+                        user_id=user_id,
+                        project=project,
+                        top_k=20,
+                    )
+
+                else:
+                    rows = await self.repo.search_hybrid(
+                        query_embedding=query_vec,
+                        query_text=variant,
+                        user_id=user_id,
+                        project=project,
+                        top_k=20,
+                    )
+
+                results.append(rows)
+
+            except Exception:
+                results.append([])
+
+        return results
+    
 
     # ── Reciprocal Rank Fusion ───────────────────────────────────────────────
 
@@ -239,6 +305,66 @@ class RetrievalService:
                     vector_score=best_sim.get(chunk_id, 0.0),
                     ann_rank=ann_r,
                     bm25_rank=bm25_r,
+                )
+            )
+
+        results.sort(key=lambda r: (-r.relevance_score, r.chunk_id))
+        return results
+
+    def _apply_single_list(
+        self, rank_lists: list[list[ChunkSearchResult]], mode: str
+    ) -> list[RetrievedChunk]:
+        """Ablation ranking (benchmark E7): order chunks by ONE signal only.
+
+        ``vector``  -> best ANN rank wins; chunks absent from the ANN list
+                       (keyword-only hits) are dropped.
+        ``keyword`` -> best BM25 rank wins; chunks absent from the BM25
+                       list (vector-only hits) are dropped.
+
+        Mirrors the best-rank-wins merge of :meth:`_apply_rrf` but fuses a
+        single list, so ``relevance_score`` is the single-list RRF
+        ``1/(k + rank)`` normalised against its own maximum ``1/(k + 1)``.
+
+        Benchmark caveat: both server-side signals still execute in the
+        same SQL round-trip — ablation changes *which ranking is used*,
+        not what the database computes. Per-mode latency therefore reflects
+        fusion/post-processing, not the cost of the skipped signal.
+        """
+        best_rank: dict[str, int] = {}
+        best_sim: dict[str, float] = {}
+        rows: dict[str, ChunkSearchResult] = {}
+
+        for ranked in rank_lists:
+            for row in ranked:
+                rank = row.ann_rank if mode == "vector" else row.bm25_rank
+                if rank is None:
+                    continue  # did not rank on the ablated signal
+                rows.setdefault(row.chunk_id, row)
+                prev = best_rank.get(row.chunk_id)
+                if prev is None or rank < prev:
+                    best_rank[row.chunk_id] = rank
+                if row.vector_score > best_sim.get(row.chunk_id, 0.0):
+                    best_sim[row.chunk_id] = row.vector_score
+
+        max_rrf = 1.0 / (RRF_K + 1)
+
+        results: list[RetrievedChunk] = []
+        for chunk_id, row in rows.items():
+            rank = best_rank[chunk_id]
+            results.append(
+                RetrievedChunk(
+                    chunk_id=chunk_id,
+                    document_id=row.document_id,
+                    content=row.content,
+                    project=row.project,
+                    wiki_page_id="",
+                    wiki_page_title="",
+                    relevance_score=round(
+                        min((1.0 / (RRF_K + rank)) / max_rrf, 1.0), 4
+                    ),
+                    vector_score=best_sim.get(chunk_id, 0.0),
+                    ann_rank=rank if mode == "vector" else None,
+                    bm25_rank=rank if mode == "keyword" else None,
                 )
             )
 

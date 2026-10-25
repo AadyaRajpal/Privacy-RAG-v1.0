@@ -80,6 +80,10 @@ except ImportError:  # pragma: no cover — fallback until shared package is on 
         project: str
         paths: list[str] | None = None
         force: bool = False
+        #: Bulk-ingest integrity mode. When True, a failed embedding aborts the
+        #: file (rolls back) instead of substituting a zero vector. Defaults
+        #: False so interactive/web ingestion behaviour is unchanged.
+        strict_embeddings: bool = False
 
     class IngestResult(BaseModel):  # type: ignore[no-redef]
         document_id: str
@@ -282,6 +286,7 @@ async def ingest(
                 saved_paths.append(str(file_path))
 
             paths = _validate_ingest_paths(saved_paths)
+        strict_embeddings = False  # interactive/multipart ingest stays non-strict
     # Handle JSON API payloads (application/json)
     else:
         # Malformed JSON or a body that violates the contract shape is a
@@ -295,6 +300,7 @@ async def ingest(
         paths = _validate_ingest_paths(body.paths)
         paths = _resolve_ingest_paths(paths, project, settings.INGEST_BASE_DIR)
         force = body.force
+        strict_embeddings = body.strict_embeddings
 
     start = time.monotonic()
     logger.info("ingest_started", project=project, user_id=repo.user_id)
@@ -306,6 +312,7 @@ async def ingest(
         paths=paths,
         force=force,
         base_dir=settings.INGEST_BASE_DIR,
+        strict_embeddings=strict_embeddings,
     )
     
     # Corpus changed — clear answer cache

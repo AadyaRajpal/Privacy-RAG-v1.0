@@ -1,0 +1,85 @@
+{
+  "paper": "All biology is computational biology.pdf",
+  "questions": [
+    {
+      "question_id": "bio_031",
+      "difficulty": "easy",
+      "question": "Who is the author of the article \"All biology is computational biology,\" and at which institution do they work?",
+      "expected_topic": "author and affiliation",
+      "answer": "Florian Markowetz, University of Cambridge, Cancer Research UK Cambridge Institute, Cambridge, United Kingdom.",
+      "evidence_section": "Title/author byline"
+    },
+    {
+      "question_id": "bio_032",
+      "difficulty": "easy",
+      "question": "What term did the editor-in-chief of the New England Journal of Medicine use to describe computational biologists making sense of published data?",
+      "expected_topic": "attitudes toward computational biology",
+      "answer": "\"Research parasites.\"",
+      "evidence_section": "Opening section, paragraph on New England Journal of Medicine editorial"
+    },
+    {
+      "question_id": "bio_033",
+      "difficulty": "easy",
+      "question": "According to the article, who would be considered a computational biologist today, and what historical role did this person actually hold?",
+      "expected_topic": "Carl von Linne example",
+      "answer": "Carl von Linné (Carl Linnaeus), the Swedish botanist and father of taxonomy, would be a computational biologist today.",
+      "evidence_section": "Section: Computational biology brings order into our understanding of life; Fig 1"
+    },
+    {
+      "question_id": "bio_034",
+      "difficulty": "easy",
+      "question": "What book by Hallam Stevens is cited in the article, and what is its subject?",
+      "expected_topic": "cited historical account of computational biology",
+      "answer": "\"Life Out of Sequence: A Data-Driven History of Bioinformatics,\" an ethnographic and historical account of computational biology.",
+      "evidence_section": "Section: Computational biology brings order into our understanding of life"
+    },
+    {
+      "question_id": "bio_035",
+      "difficulty": "medium",
+      "question": "What two example projects does the author suggest Carl von Linné might participate in if he were alive today, and what would each project involve?",
+      "expected_topic": "database and ontology projects in computational biology",
+      "answer": "He might take a leading role in a project like transPLANT to organise what is known about the genotypes and phenotypes of crops and model plants, or he might work with the Gene Ontology Consortium to create shared vocabularies that unify biological knowledge across organisms.",
+      "evidence_section": "Section: Computational biology brings order into our understanding of life"
+    },
+    {
+      "question_id": "bio_036",
+      "difficulty": "medium",
+      "question": "According to the article, what kinds of questions about mutational processes can only be answered using statistical techniques, and why are these processes not visible at the level of individual mutations?",
+      "expected_topic": "statistical analysis of mutational processes",
+      "answer": "Questions such as how often a C is turned into a T, how this frequency varies depending on the neighbours of the mutated base, and how much of this frequency is explained by other genomic features like replication timing, can only be answered using statistical techniques that identify patterns and correlations. This is because mutational processes (e.g., cigarette smoke, sunlight, or defects in homologous recombination) are not visible in individual mutations but only in their global patterns.",
+      "evidence_section": "Section: Computational biology lets you see the big picture"
+    },
+    {
+      "question_id": "bio_037",
+      "difficulty": "medium",
+      "question": "How does the author describe the nature and limitations of the 'atlas of life' provided by computational biology?",
+      "expected_topic": "atlas of life metaphor",
+      "answer": "The atlas of life is described as a reference map that holds together individual insights by combining large data collections with databases and statistics. It is not at the level of resolution of Google Street View, but rather like a map used by explorers such as Columbus, Magellan, or Vasco da Gama: it provides a general outline, but many areas are sketchy, and some important parts might even be missing and waiting for discovery (\"Here be dragons\"). Despite these shortcomings, it forms an indispensable background for planning, executing, and interpreting focussed small-scale experiments.",
+      "evidence_section": "Section: Computational biology provides an atlas of life"
+    },
+    {
+      "question_id": "bio_038",
+      "difficulty": "medium",
+      "question": "What example from the author's own research is used to illustrate how computational biology turns fuzzy ideas into testable hypotheses?",
+      "expected_topic": "genetic heterogeneity and cancer treatment resistance",
+      "answer": "The idea that genetic heterogeneity between cells in the same tumour helps make a cancer resistant to therapy was turned into a testable hypothesis by using genomic approaches to measure changes in cancer genomes at different sites in a patient, defining quantitative measures of heterogeneity that could be compared statistically to clinical information on treatment resistance; this approach found evidence supporting the idea that heterogeneity determines resistance.",
+      "evidence_section": "Section: Computational biology turns ideas into hypotheses"
+    },
+    {
+      "question_id": "bio_039",
+      "difficulty": "hard",
+      "question": "The article opens with anecdotes about the author facing skepticism from the biomedical community (a job interview in 2008, an EMBO fellowship rejection in 2012, and the 'research parasites' comment). How does the author's concluding section directly respond to and resolve the doubts raised in these anecdotes?",
+      "expected_topic": "argument structure connecting anecdotal skepticism to conclusion",
+      "answer": "The opening anecdotes describe skepticism that computational biologists lack genuine scientific vision or in-depth biological understanding, being seen merely as a \"mathematical service unit.\" The concluding section, \"Rest in peace, computational biology,\" directly counters this by arguing that job titles like 'pipette biologist' or 'microscopy biologist' don't exist because all researchers are biologists regardless of tools used, since it is the questions addressed that matter, not the tools. The author predicts the next modern synthesis in biology will come from absorbing mathematical, statistical, and computational methods into mainstream biological training (making it look more like physics training), after which even \"old school\" biologists will view computational biologists as one of their own—directly resolving the doubt about legitimacy raised in the opening anecdotes.",
+      "evidence_section": "Opening section (anecdotes) and Section: Rest in peace, computational biology"
+    },
+    {
+      "question_id": "bio_040",
+      "difficulty": "hard",
+      "question": "The article presents four distinct arguments/sections for why 'all biology is computational biology.' What are these four themes, and how do they build cumulatively toward the author's overall thesis?",
+      "expected_topic": "structure of the argument for computational biology's centrality",
+      "answer": "The four themes are: (1) Computational biology brings order into our understanding of life, through databases and ontologies (e.g., transPLANT, Gene Ontology Consortium) that organize biological knowledge; (2) Computational biology lets you see the big picture, using statistics and data analysis (e.g., analyzing mutational processes, DNA sequencing/assembly) to detect patterns invisible at the level of individual data points; (3) Computational biology provides an atlas of life, combining data, databases, and statistics into a reference map that guides and contextualizes focused experiments; and (4) Computational biology turns ideas into hypotheses, using quantitative computational approaches (e.g., the genetic heterogeneity and cancer resistance example) to make fuzzy biological concepts rigorous and testable. Together these build the case that computational thinking organizes, contextualizes, scales, and rigorizes biological knowledge at every stage, supporting the abstract's claim that computational biology \"brings order into our understanding of life, it makes biological concepts rigorous and testable, and it provides a reference map that holds together individual insights,\" leading to the conclusion that all biology is computational biology.",
+      "evidence_section": "Section headers: Computational biology brings order into our understanding of life; Computational biology lets you see the big picture; Computational biology provides an atlas of life; Computational biology turns ideas into hypotheses; Abstract"
+    }
+  ]
+}

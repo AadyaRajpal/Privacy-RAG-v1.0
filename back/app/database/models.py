@@ -6,14 +6,17 @@ must match the contract DDL exactly. Any change requires a PM-approved
 contract change and an Alembic migration.
 
 Tables:
-    users          — CF Access email -> internal UUID mapping (no RLS)
-    documents      — ingested source file metadata (RLS per user_id)
-    chunks         — text chunks + 768-dim pgvector embeddings (RLS per user_id)
-    wiki_pages     — structured knowledge pages (RLS per user_id)
-    sessions       — conversation session metadata (RLS per user_id)
-    session_turns  — query-answer pairs with citations + eval scores (RLS per user_id)
-    eval_logs      — eval scores per query AND ingestion logs (RLS per user_id)
-    activity_logs  — L13 activity tracking: per-request usage counters (chargeback)
+    users              — CF Access email -> internal UUID mapping (no RLS)
+    documents          — ingested source file metadata (RLS per user_id)
+    chunks             — text chunks + 768-dim pgvector embeddings (RLS per user_id)
+    wiki_pages         — structured knowledge pages (RLS per user_id)
+    sessions           — conversation session metadata (RLS per user_id)
+    session_turns      — query-answer pairs with citations + eval scores (RLS per user_id)
+    eval_logs          — eval scores per query AND ingestion logs (RLS per user_id)
+    activity_logs      — L13 activity tracking: per-request usage counters (chargeback)
+    graph_runs         — one row per tracked graph-workflow execution (RLS per user_id)
+    graph_run_nodes    — one row per node invocation linked to graph_runs (RLS per user_id via run_id)
+    graph_workflow_evaluations — one row per workflow-evaluation result (RLS per user_id via run_id)
 
 Notes:
     * All primary keys are UUIDs with server-side ``gen_random_uuid()``.
@@ -341,6 +344,40 @@ class EvalLog(Base):
     )
 
 
+# ── Graph-workflow evaluation constants (V3 Layer 14) ─────────────────────────────
+
+WORKFLOW_QUERY = "query"
+WORKFLOW_INGESTION = "ingestion"
+WORKFLOW_LINT = "lint"
+WORKFLOW_NAMES = frozenset({WORKFLOW_QUERY, WORKFLOW_INGESTION, WORKFLOW_LINT})
+
+GRAPH_VERSION_QUERY = "query_v1"
+GRAPH_VERSION_INGESTION = "ingestion_v1"
+GRAPH_VERSION_LINT = "lint_v1"
+
+ENGINE_LANGGRAPH = "langgraph"
+ENGINE_LINEAR_FALLBACK = "linear_fallback"
+
+RUN_STATUS_RUNNING = "running"
+RUN_STATUS_SUCCEEDED = "succeeded"
+RUN_STATUS_FAILED = "failed"
+
+VERDICT_PASS = "pass"
+VERDICT_FAIL = "fail"
+VERDICT_WARN = "warn"
+VERDICT_ERROR = "error"
+VERDICT_SKIPPED = "skipped"
+VERDICT_UNASSESSED = "unassessed"
+
+ENV_TEST = "test"
+ENV_EVALUATION = "evaluation"
+ENV_RUNTIME = "runtime"
+
+NODE_STATUS_RUNNING = "running"
+NODE_STATUS_SUCCEEDED = "succeeded"
+NODE_STATUS_FAILED = "failed"
+
+
 class ActivityLog(Base):
     """One row per tracked request (V3 L13 — activity tracking & chargeback).
 
@@ -371,5 +408,128 @@ class ActivityLog(Base):
     model_used: Mapped[str | None] = mapped_column(Text)
     project: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
+        TIMESTAMPTZ, nullable=False, server_default=_NOW_DEFAULT
+    )
+
+
+class GraphRun(Base):
+    __tablename__ = "graph_runs"
+    __table_args__ = (
+        Index("graph_runs_user_idx", "user_id", text("created_at DESC")),
+        Index("graph_runs_workflow_idx", "workflow_name", text("created_at DESC")),
+        Index("graph_runs_version_idx", "graph_version"),
+        Index("graph_runs_status_idx", "status"),
+        Index("graph_runs_test_case_idx", "test_case_id"),
+        Index("graph_runs_parent_run_idx", "parent_run_id"),
+    )
+
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        UUID, primary_key=True, server_default=_UUID_DEFAULT
+    )
+    workflow_name: Mapped[str] = mapped_column(Text, nullable=False, index=True)
+    graph_version: Mapped[str] = mapped_column(Text, nullable=False)
+    execution_engine: Mapped[str] = mapped_column(Text, nullable=False)
+    execution_environment: Mapped[str] = mapped_column(Text, nullable=False)
+    test_case_id: Mapped[uuid.UUID | None] = mapped_column(UUID, nullable=True)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID, ForeignKey("users.user_id", ondelete="SET NULL"), nullable=True
+    )
+    parent_run_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID, ForeignKey("graph_runs.run_id", ondelete="SET NULL"), nullable=True
+    )
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default=RUN_STATUS_RUNNING
+    )
+    started_at: Mapped[datetime] = mapped_column(
+        TIMESTAMPTZ, nullable=False, server_default=_NOW_DEFAULT
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(TIMESTAMPTZ, nullable=True)
+    execution_duration_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    final_verdict: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error_type: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    input_fingerprint: Mapped[str | None] = mapped_column(Text, nullable=True)
+    final_state_summary: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    trace_metadata: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        TIMESTAMPTZ, nullable=False, server_default=_NOW_DEFAULT
+    )
+
+
+class GraphRunNode(Base):
+
+    __tablename__ = "graph_run_nodes"
+    __table_args__ = (
+        Index("graph_run_nodes_run_idx", "run_id", "sequence_index"),
+        Index("graph_run_nodes_name_idx", "node_name"),
+    )
+
+    node_event_id: Mapped[uuid.UUID] = mapped_column(
+        UUID, primary_key=True, server_default=_UUID_DEFAULT
+    )
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        UUID, ForeignKey("graph_runs.run_id", ondelete="CASCADE"), nullable=False
+    )
+    node_name: Mapped[str] = mapped_column(Text, nullable=False)
+    sequence_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    attempt: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default=NODE_STATUS_RUNNING
+    )
+    started_at: Mapped[datetime] = mapped_column(
+        TIMESTAMPTZ, nullable=False, server_default=_NOW_DEFAULT
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(TIMESTAMPTZ, nullable=True)
+    duration_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    input_summary: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    output_summary: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    state_change_summary: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    next_node: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error_type: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    event_metadata: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        TIMESTAMPTZ, nullable=False, server_default=_NOW_DEFAULT
+    )
+
+
+class GraphWorkflowEvaluation(Base):
+
+    __tablename__ = "graph_workflow_evaluations"
+    __table_args__ = (
+        Index("graph_evals_run_idx", "run_id"),
+        Index("graph_evals_workflow_idx", "workflow_name"),
+        Index("graph_evals_version_idx", "graph_version"),
+        Index("graph_evals_test_case_idx", "test_case_id"),
+        Index("graph_evals_scope_idx", "evaluation_scope"),
+        Index("graph_evals_verdict_idx", "final_verdict"),
+        Index("graph_evals_evaluated_idx", text("evaluated_at DESC")),
+    )
+
+    evaluation_id: Mapped[uuid.UUID] = mapped_column(
+        UUID, primary_key=True, server_default=_UUID_DEFAULT
+    )
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        UUID, ForeignKey("graph_runs.run_id", ondelete="CASCADE"), nullable=False
+    )
+    workflow_name: Mapped[str] = mapped_column(Text, nullable=False)
+    graph_version: Mapped[str] = mapped_column(Text, nullable=False)
+    test_case_id: Mapped[uuid.UUID | None] = mapped_column(UUID, nullable=True)
+    evaluation_scope: Mapped[str] = mapped_column(Text, nullable=False)
+    evaluator_name: Mapped[str] = mapped_column(Text, nullable=False)
+    evaluator_version: Mapped[str] = mapped_column(Text, nullable=False)
+    metrics: Mapped[dict] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    expected_vs_actual: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    failed_checks: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    diagnostic_reasons: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    final_verdict: Mapped[str | None] = mapped_column(Text, nullable=True)
+    evaluation_duration_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    evaluated_at: Mapped[datetime] = mapped_column(
         TIMESTAMPTZ, nullable=False, server_default=_NOW_DEFAULT
     )

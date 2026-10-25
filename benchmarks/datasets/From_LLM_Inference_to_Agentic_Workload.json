@@ -1,0 +1,87 @@
+From_LLM_Inference_to_Agentic_Workloads
+{
+  "paper": "From_LLM_Inference_to_Agentic_Workloads.pdf",
+  "questions": [
+    {
+      "question_id": "ai_041",
+      "difficulty": "easy",
+      "question": "How many representative agentic applications does AgentSysBench assemble, and how many domains do they span?",
+      "expected_topic": "benchmark suite composition",
+      "answer": "AgentSysBench assembles ten representative agentic applications, spanning domains such as QA/RAG, AI search, multimodal processing, software engineering, terminal use, browser use, computer use, tool-rich assistants, office work, and AutoML/research.",
+      "evidence_section": "Introduction and Table 1, 'Compact overview of the AgentSysBench suite'"
+    },
+    {
+      "question_id": "ai_042",
+      "difficulty": "easy",
+      "question": "How many production sessions were analyzed in the 24-hour production-trace study, and how many applications did they come from?",
+      "expected_topic": "production trace dataset",
+      "answer": "The study analyzes 24-hour production traces from three deployed applications: a coding agent (35,037 sessions), a search-based QA agent (141,376 sessions), and an Openclaw-like agent (2,386 sessions).",
+      "evidence_section": "Section 7, 'Production-Trace Analysis'"
+    },
+    {
+      "question_id": "ai_043",
+      "difficulty": "easy",
+      "question": "What is the peak sandbox working-set memory observed per session, and in which application does this occur?",
+      "expected_topic": "sandbox memory footprint",
+      "answer": "Active sandbox working-set memory peaks at 28 GB per session, occurring during compilation and unit tests (as characterized for coding agent sessions like Codex/Claude Code).",
+      "evidence_section": "Abstract and Section 4.3, 'Active working-set memory'"
+    },
+    {
+      "question_id": "ai_044",
+      "difficulty": "easy",
+      "question": "What four design explorations does the paper conduct to demonstrate that its characterization findings are actionable?",
+      "expected_topic": "design explorations overview",
+      "answer": "The four design explorations are: task-aware (task-disaggregated) serving, communication-aware placement, state offloading, and tool-result caching.",
+      "evidence_section": "Abstract and Section 8, 'Design Explorations'"
+    },
+    {
+      "question_id": "ai_045",
+      "difficulty": "medium",
+      "question": "How does the paper define an 'agentic workload' using the four-factor model, and what does each factor represent?",
+      "expected_topic": "agentic workload model",
+      "answer": "An agentic workload is summarized as W = ⟨R, T, M, O⟩, where R is the request distribution (application scenario, task difficulty, payload size), T is the tool and environment set (e.g., sandboxes, browsers, vector databases) determining I/O behavior, state footprint, and failure modes, M is the model choices and inference policies determining latency, cost, token volume, context length, and cache behavior, and O is the orchestration structure (e.g., predefined pipeline, ReAct loop, planner-executor) shaping dynamicity, parallelism, and state retention.",
+      "evidence_section": "Section 2.1, 'Agentic Applications and Workloads'"
+    },
+    {
+      "question_id": "ai_046",
+      "difficulty": "medium",
+      "question": "What are the three forms of the 'agent control-plane tax' identified in the production-trace analysis?",
+      "expected_topic": "control-plane overhead taxonomy",
+      "answer": "The agent control-plane tax has three forms: control-plane state occupying context-window capacity (context-capacity tax), auxiliary tasks invoking additional LLM work (auxiliary-compute tax), and the interaction between session idleness and cache lifetime causing repeated prefill (cache-reprefill tax).",
+      "evidence_section": "Section 7.2, 'The Agent Control-Plane Tax'"
+    },
+    {
+      "question_id": "ai_047",
+      "difficulty": "medium",
+      "question": "What three mechanisms of performance interference does the paper identify when heterogeneous tasks share serving resources, and how is each demonstrated experimentally?",
+      "expected_topic": "performance interference mechanisms",
+      "answer": "The three mechanisms are: (1) queueing interference / head-of-line (HOL) blocking, demonstrated using the embedding service where embed-query latency rises from 5.6 ms to 40 ms and 200 ms as background embed-doc load increases; (2) co-batching interference, demonstrated by fixing a short-context (10K-token) LLM request and showing its TPOT rises from 8.01 ms to 14.39 ms as long-context (128K-token) background requests are added; and (3) shared-resource contention, demonstrated by running the install-klee-minimal Codex sandbox task in isolated vs. shared CPU settings, where mean execution time increases from 54s to 66s (1.22× slowdown) under sharing.",
+      "evidence_section": "Section 5.4, 'Performance Interference'"
+    },
+    {
+      "question_id": "ai_048",
+      "difficulty": "medium",
+      "question": "What caching strategy does the tool-result caching design exploration use, and what latency/call savings does it achieve for the search-based QA agent?",
+      "expected_topic": "tool-result caching mechanism and results",
+      "answer": "The design uses a two-tier tool-result cache: the first tier performs exact query matching (returning cached results for previously seen queries), and the second tier performs URL-level deduplication (reusing cached page content for URLs fetched within a configurable staleness window). With a 10-minute TTL, the query cache eliminates 35.2% of redundant search calls in the search-based QA agent, saving 27 hours of aggregate search latency (19.3% of the total).",
+      "evidence_section": "Section 8.4, 'Tool-Result Caching'"
+    },
+    {
+      "question_id": "ai_049",
+      "difficulty": "difficult",
+      "question": "Using evidence from both the controlled experiments and the production-trace analysis, explain why the paper argues that model inference is no longer the sole cost center in agentic serving, and how this claim is reflected in the design of the four design explorations.",
+      "expected_topic": "cross-section synthesis of non-LLM dominance",
+      "answer": "In controlled experiments, non-LLM components (sandboxes, retrieval engines, environment interactions) dominate or co-dominate latency in 5 of 10 applications—e.g., the containerized desktop sandbox in GUIAgent accounts for over 70% of execution time and experimental runtimes consume 90% in Pi-AutoR—and non-LLM infrastructure charges dominate monetary cost estimates in tool-heavy applications (over 99% of per-request cost in Pi-AutoR from sandbox charges). In production traces, sessions spend the majority of their lifetime idle while holding live state (median session executes only 20% of its lifetime), the agent control-plane tax consumes context capacity and auxiliary LLM calls beyond goal-directed work, and cross-request redundancy in search queries/URL fetches wastes external-call latency. These findings motivate the four design explorations directly: task-aware serving and communication-aware placement address cross-stack heterogeneity and non-LLM/tool bottlenecks, state offloading addresses idle-but-live sessions holding non-LLM state (sandboxes), and tool-result caching addresses cross-request redundancy in external (non-LLM) tool calls—together showing that coordinated management of models, tools, state, and communication (not model-centric optimization alone) is required.",
+      "evidence_section": "Section 1 Introduction (theme statement), Section 4 (Heavyweight with Non-LLM Dominance), Section 7 (Production-Trace Analysis), Section 8 (Design Explorations)"
+    },
+    {
+      "question_id": "ai_050",
+      "difficulty": "difficult",
+      "question": "The paper shows that the bottleneck in agentic serving 'shifts' rather than being fixed. Using examples from both workload-driven and system-driven shifting, explain what causes these shifts and why the paper concludes that static profiling is insufficient.",
+      "expected_topic": "bottleneck shift analysis"
+      ,
+      "answer": "Bottlenecks shift because the measured system behavior Y = Φ(W, S) depends jointly on the workload W=⟨R,T,M,O⟩ and the serving system S=⟨H,C,A⟩; changing either side changes which component dominates latency. Workload-driven shifts include: request type (LLM dominates up to 90% of time for Movie/BI/DB requests in Claude Code, while tool execution dominates up to 84% for ETL/Wiki/MAP); request payload size (in RAG, growing MS-MARCO document size shifts the bottleneck from vector-database storage to embedding); tool set (adding HTML and screenshot formats in WebAgent raises LLM inference share from 46.9% to 61.6%); model selection (in DeepResearch, moving from Flash+Flash to Pro+Pro shifts the bottleneck from embedding, 45%, to LLM execution, 49%); and orchestration (RAG* skips retrieval for 90% of queries, shifting the bottleneck from embedding to LLM inference). System-driven shifts include: hardware resources (more CPU cores shift Codex sandbox tasks from sandbox-bound to LLM-bound); component-serving mechanisms (increasing SGLang batch size from 1 to 4 raises TPOT from 7ms to 30ms, turning LLM inference into the bottleneck); and deployment architecture (co-located RAG has vector-db dominating at 47% of latency, while distributed RAG under concurrency has network transfer growing to 67.5% of total time). Because the bottleneck location is an emergent outcome of how an application is served under a given workload rather than an intrinsic property of the application, the paper concludes that static profiling and fixed resource allocation cannot track these shifts, and serving systems must adopt online, per-request adaptation.",
+      "evidence_section": "Section 6, 'Shifting Bottlenecks' (6.1 Workload-Driven Shifting, 6.2 System-Driven Shifting) and Section 2.2"
+    }
+  ]
+}
